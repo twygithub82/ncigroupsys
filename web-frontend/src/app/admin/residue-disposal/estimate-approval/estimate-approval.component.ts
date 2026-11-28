@@ -510,20 +510,6 @@ export class ResidueDisposalEstimateApprovalComponent extends UnsubscribeOnDestr
 
   // export table data in excel file
   exportExcel() {
-    // key name with space add in brackets
-    // const exportData: Partial<TableElement>[] =
-    //   this.dataSource.filteredData.map((x) => ({
-    //     'First Name': x.fName,
-    //     'Last Name': x.lName,
-    //     Email: x.email,
-    //     Gender: x.gender,
-    //     'Birth Date': formatDate(new Date(x.bDate), 'yyyy-MM-dd', 'en') || '',
-    //     Mobile: x.mobile,
-    //     Address: x.address,
-    //     Country: x.country,
-    //   }));
-
-    // TableExportUtil.exportToExcel(exportData, 'excel');
   }
 
   // context menu
@@ -558,16 +544,10 @@ export class ResidueDisposalEstimateApprovalComponent extends UnsubscribeOnDestr
       where.and.push({ or: or });
     }
 
-     if (this.lastCargoControl?.value) {
+    if (this.lastCargoControl?.value) {
       if (!where.tariff_cleaning) where.tariff_cleaning = {};
       where.tariff_cleaning.cargo = { contains: this.lastCargoControl?.value?.cargo };
     }
-
-
-    // if (this.searchForm!.value['last_cargo']) {
-    //   if (!where.tariff_cleaning) where.tariff_cleaning = {};
-    //   where.tariff_cleaning.cargo = { contains: this.searchForm!.value['last_cargo'].cargo };
-    // }
 
     if (this.searchForm!.value['eir_no']) {
       if (!where.in_gate) where.in_gate = {};
@@ -751,94 +731,6 @@ export class ResidueDisposalEstimateApprovalComponent extends UnsubscribeOnDestr
     this.pageIndex = pageIndex;
   }
 
-  // performSearch(pageSize: number, pageIndex: number, first?: number, after?: string, last?: number, before?: string, callback?: () => void) {
-  //   this.searchStateService.setCriteria(this.pageStateType, this.searchForm?.value);
-  //   this.searchStateService.setPagination(this.pageStateType, {
-  //     pageSize,
-  //     pageIndex,
-  //     first,
-  //     after,
-  //     last,
-  //     before
-  //   });
-  //   console.log(this.searchStateService.getPagination(this.pageStateType))
-  //   this.subs.sink = this.sotDS.searchStoringOrderTanksResidueEstimate(this.lastSearchCriteria, this.lastOrderBy, first, after, last, before)
-  //     .subscribe(data => {
-  //       if (data) {
-  //         var residueStatusFilter = this.searchForm!.value['est_status_cv'];
-  //         this.sotList = data.map(sot => {
-  //           sot.residue = (sot.residue || []).map(res => {
-  //             if (residueStatusFilter.length) {
-  //               if (residueStatusFilter.includes(res.status_cv)) {
-  //                 var res_part = [...res.residue_part!];
-  //                 res.residue_part = res_part?.filter(data => !data.delete_dt);
-  //                 return { ...res, net_cost: this.calculateNetCost(res) }
-  //               } else if (!residueStatusFilter.length && res.status_cv !== 'CANCELED') {
-  //                 return { ...res, net_cost: this.calculateNetCost(res) };
-  //               }
-  //               return {};
-  //             }
-  //             else {
-  //               if (!residueStatusFilter.length && res.status_cv !== 'CANCELED') {
-  //                 var res_part = [...res.residue_part!];
-  //                 res.residue_part = res_part?.filter(data => !data.delete_dt);
-  //                 return { ...res, net_cost: this.calculateNetCost(res) }
-  //               } else {
-  //                 return []
-  //               }
-  //             }
-  //           })
-
-  //           this.sotList = this.sotList.map(sot => ({
-  //             ...sot,
-  //             residue: sot.residue?.filter(item => item?.guid)
-  //           }));
-
-  //           // this.sotList = this.sotList.map(sot => {
-  //           //   sot.residue = sot.residue?.filter(stm => Object.keys(stm).length > 0);
-  //           //   return sot;
-  //           // });
-
-  //           return sot;
-  //         });
-
-  //         if (this.isMobile) {
-  //           const chunkSize = 1;
-  //           this.pagedResidueDataFull = {};
-  //           this.pagedResidueData = {};
-  //           this.currentResidueIndex = {};
-
-  //           this.sotList.forEach((sot: any) => {
-  //             const residue = sot.residue || [];
-  //             const chunks: any[][] = [];
-
-  //             for (let i = 0; i < residue.length; i += chunkSize) {
-  //               chunks.push(residue.slice(i, i + chunkSize));
-  //             }
-
-  //             this.pagedResidueDataFull[sot.guid] = chunks;
-  //             this.currentResidueIndex[sot.guid] = 0;
-  //             this.pagedResidueData[sot.guid] = chunks[0] || [];
-  //           });
-  //         } else {
-  //           // Reset if not in mobile view
-  //           this.pagedResidueDataFull = {};
-  //           this.pagedResidueData = {};
-  //           this.currentResidueIndex = {};
-  //         }
-  //         this.cardListComponent?.resetExpanded();
-  //       }
-
-  //       this.endCursor = this.sotDS.pageInfo?.endCursor;
-  //       this.startCursor = this.sotDS.pageInfo?.startCursor;
-  //       this.hasNextPage = this.sotDS.pageInfo?.hasNextPage ?? false;
-  //       this.hasPreviousPage = this.sotDS.pageInfo?.hasPreviousPage ?? false;
-  //     });
-
-  //   this.pageSize = pageSize;
-  //   this.pageIndex = pageIndex;
-  // }
-
   onPageEvent(event: PageEvent) {
     const { pageIndex, pageSize } = event;
     let first: number | undefined = undefined;
@@ -870,10 +762,6 @@ export class ResidueDisposalEstimateApprovalComponent extends UnsubscribeOnDestr
       this.updatePageSelection();
     });
   }
-
-
-
-
 
   displayCustomerCompanyFn(cc: CustomerCompanyItem): string {
     return cc && cc.code ? `${cc.code} - ${cc.name}` : '';
@@ -929,17 +817,13 @@ export class ResidueDisposalEstimateApprovalComponent extends UnsubscribeOnDestr
   }
 
   calculateNetCost(residue: ResidueItem): any {
-
-
     const total = this.IsApproved(residue) ? this.residueDS.getApproveTotal(residue?.residue_part) : this.residueDS.getTotal(residue?.residue_part)
-
-    return total.total_mat_cost.toFixed(2);
+    return this.parse2Decimal(total.total_mat_cost);
   }
 
   IsApproved(residueItem: ResidueItem) {
     const validStatus = ['APPROVED', 'COMPLETED', 'QC_COMPLETED']
     return validStatus.includes(residueItem!.status_cv!);
-
   }
 
   displayLastCargoFn(tc: TariffCleaningItem): string {
@@ -1255,64 +1139,75 @@ export class ResidueDisposalEstimateApprovalComponent extends UnsubscribeOnDestr
     });
   }
   canExport(row: ResidueItem): boolean {
-    var bRetval=!!row?.guid;
-    if(bRetval)
-    {
-      var exclusive_status=['NO_ACTION'];
-      bRetval= !exclusive_status.includes(row?.status_cv!);
+    var bRetval = !!row?.guid;
+    if (bRetval) {
+      var exclusive_status = ['NO_ACTION'];
+      bRetval = !exclusive_status.includes(row?.status_cv!);
     }
     return bRetval;
   }
 
   onNoAction(event: Event, row: ResidueItem) {
-      this.preventDefault(event);
-      
-  
-      let tempDirection: Direction;
-      if (localStorage.getItem('isRtl') === 'true') {
-        tempDirection = 'rtl';
-      } else {
-        tempDirection = 'ltr';
-      }
-     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    this.preventDefault(event);
+
+
+    let tempDirection: Direction;
+    if (localStorage.getItem('isRtl') === 'true') {
+      tempDirection = 'rtl';
+    } else {
+      tempDirection = 'ltr';
+    }
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: {
         headerText: this.translatedLangText.ARE_YOU_SURE_NO_ACTION,
         allowRemarks: true,
       },
       direction: tempDirection
     });
-      this.subs.sink = dialogRef.afterClosed().subscribe((result) => {
-        if (result?.action === 'confirmed') {
-          // const reList = result.item.map((item: ResidueItem) => new ResidueGO(row));
-          const reList =[ new ResidueGO(row)];
-          console.log(reList);
-  
-          let residueStatus: ResidueStatusRequest = new ResidueStatusRequest();
-          residueStatus.action = "NA";
-          residueStatus.guid = row?.guid;
-          residueStatus.sot_guid = row?.sot_guid;
-          residueStatus.remarks = result.remarks;
-          residueStatus.residuePartRequests = [];
-          row.residue_part?.forEach(d => {
-            var resPart: ResiduePartRequest = new ResiduePartRequest();
-            resPart.guid = d.guid;
-            resPart.approve_part = false;
-            residueStatus.residuePartRequests?.push(resPart);
-          });
-          this.residueDS.updateResidueStatus(residueStatus).subscribe(result => {
-  
-            this.handleCancelSuccess(result?.data?.updateResidueStatus);
-            this.performSearch(this.pageSize, 0, this.pageSize);
-            
-          });
-          // this.residueDS.cancelResidue(reList).subscribe(result => {
-          //   this.handleCancelSuccess(result?.data?.cancelResidue)
-          // });
-        }
-      });
-  
-  
-      
-    }
+    this.subs.sink = dialogRef.afterClosed().subscribe((result) => {
+      if (result?.action === 'confirmed') {
+        // const reList = result.item.map((item: ResidueItem) => new ResidueGO(row));
+        const reList = [new ResidueGO(row)];
+        console.log(reList);
 
+        let residueStatus: ResidueStatusRequest = new ResidueStatusRequest();
+        residueStatus.action = "NA";
+        residueStatus.guid = row?.guid;
+        residueStatus.sot_guid = row?.sot_guid;
+        residueStatus.remarks = result.remarks;
+        residueStatus.residuePartRequests = [];
+        row.residue_part?.forEach(d => {
+          var resPart: ResiduePartRequest = new ResiduePartRequest();
+          resPart.guid = d.guid;
+          resPart.approve_part = false;
+          residueStatus.residuePartRequests?.push(resPart);
+        });
+        this.residueDS.updateResidueStatus(residueStatus).subscribe(result => {
+
+          this.handleCancelSuccess(result?.data?.updateResidueStatus);
+          this.performSearch(this.pageSize, 0, this.pageSize);
+
+        });
+        // this.residueDS.cancelResidue(reList).subscribe(result => {
+        //   this.handleCancelSuccess(result?.data?.cancelResidue)
+        // });
+      }
+    });
+  }
+
+  parse2Decimal(input: number | string | undefined) {
+    return Utility.formatNumberDisplay(input, this.isAllowAdd() || this.isAllowEdit() || this.isAllowViewCost());
+  }
+
+  isAllowViewCost() {
+    return this.modulePackageService.hasFunctions(['EXCLUSIVE_COSTING_VIEW']);
+  }
+
+  isAllowAdd() {
+    return this.modulePackageService.hasFunctions(['RESIDUE_DISPOSAL_ESTIMATE_APPROVAL_ADD']);
+  }
+
+  isAllowEdit() {
+    return this.modulePackageService.hasFunctions(['RESIDUE_DISPOSAL_ESTIMATE_APPROVAL_EDIT']);
+  }
 }
