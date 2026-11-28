@@ -659,11 +659,15 @@ export class RepairApprovalComponent extends UnsubscribeOnDestroyAdapter impleme
     const discount_labour_cost = this.repairDS.getDiscountCost(labourDiscount, total_labour_cost);
     const discount_mat_cost = this.repairDS.getDiscountCost(matDiscount, total_mat_cost);
     const net_cost = this.repairDS.getNetCost(total_cost, discount_labour_cost, discount_mat_cost);
-    return Utility.formatNumberDisplay(net_cost);
+    return this.parse2Decimal(net_cost);
   }
 
   parse2Decimal(input: number | string | undefined) {
-    return Utility.formatNumberDisplay(input);
+    return Utility.formatNumberDisplay(input, this.isAllowViewCost());
+  }
+
+  isAllowViewCost() {
+    return this.modulePackageService.hasFunctions(['EXCLUSIVE_COSTING_VIEW']);
   }
 
   displayLastCargoFn(tc: TariffCleaningItem): string {
