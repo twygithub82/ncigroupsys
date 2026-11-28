@@ -738,10 +738,6 @@ export class JobOrderTaskDetailsComponent extends UnsubscribeOnDestroyAdapter im
     return "";
   }
 
-  // parse2Decimal(input: number | string | undefined) {
-  //   return Utility.formatNumberDisplay(input);
-  // }
-
   filterDeleted(resultList: any[] | undefined): any {
     return (resultList || []).filter((row: any) => !row.delete_dt);
   }
@@ -767,7 +763,11 @@ export class JobOrderTaskDetailsComponent extends UnsubscribeOnDestroyAdapter im
   }
 
   parse2Decimal(input: number | string | undefined) {
-    return Utility.formatNumberDisplay(input);
+    return Utility.formatNumberDisplay(input, this.isAllowViewCost());
+  }
+
+  isAllowViewCost() {
+    return this.modulePackageService.hasFunctions(['EXCLUSIVE_COSTING_VIEW']);
   }
 
   toggleRep(row: RepairPartItem) {
