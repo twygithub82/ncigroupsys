@@ -1039,7 +1039,7 @@ export class ResidueDS extends BaseDataSource<ResidueItem> {
 
   canAmend(re: ResidueItem): boolean {
     if (!re?.status_cv) return true;
-    const validStatus = ['PENDING','APPROVED']
+    const validStatus = ['PENDING', 'APPROVED']
     return validStatus.includes(re?.status_cv ? re?.status_cv : '');
   }
 
@@ -1072,9 +1072,8 @@ export class ResidueDS extends BaseDataSource<ResidueItem> {
   canRollback(re: ResidueItem): boolean {
     const validStatus = ['APPROVED', 'CANCELED', 'NO_ACTION']//, 'COMPLETED', 'QC_COMPLETED']
     var allowed = validStatus.includes(re?.status_cv ? re?.status_cv : '');
-    if(allowed)
-    {
-      allowed =re?.customer_billing===null;
+    if (allowed) {
+      allowed = re?.customer_billing === null;
     }
     return allowed;
     // return validStatus.includes(re?.status_cv ? re?.status_cv : '');

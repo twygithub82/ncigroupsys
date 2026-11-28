@@ -880,7 +880,11 @@ export class RepairEstimateComponent extends UnsubscribeOnDestroyAdapter impleme
   }
 
   parse2Decimal(input: number | string | undefined) {
-    return Utility.formatNumberDisplay(input);
+    return Utility.formatNumberDisplay(input, this.isAllowViewCost());
+  }
+
+  isAllowViewCost() {
+    return this.modulePackageService.hasFunctions(['EXCLUSIVE_COSTING_VIEW']);
   }
 
   displayLastCargoFn(tc: TariffCleaningItem): string {

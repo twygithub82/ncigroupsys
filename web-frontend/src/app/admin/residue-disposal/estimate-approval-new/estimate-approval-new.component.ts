@@ -93,7 +93,7 @@ import { NumericTextDirective } from 'app/directive/numeric-text.directive';
     TlxFormFieldComponent,
     PreventNonNumericDirective,
     NumericTextDirective,
-    
+
   ]
 })
 export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDestroyAdapter implements OnInit, AfterViewInit {
@@ -232,7 +232,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
     APPROVED: 'COMMON-FORM.APPROVED',
     FLATE_RATE: 'COMMON-FORM.FLATE-RATE',
     NO_ACTION: 'COMMON-FORM.NO-ACTION',
-     ARE_YOU_SURE_NO_ACTION: 'COMMON-FORM.ARE-YOU-SURE-NO-ACTION',
+    ARE_YOU_SURE_NO_ACTION: 'COMMON-FORM.ARE-YOU-SURE-NO-ACTION',
   }
 
   newDesc = new FormControl(null, [Validators.required]);
@@ -335,7 +335,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
   contextMenu?: MatMenuTrigger;
   contextMenuPosition = { x: '0px', y: '0px' };
 
-    ngAfterViewInit(): void {
+  ngAfterViewInit(): void {
     this.isDirty = isDirty;
   }
 
@@ -419,15 +419,14 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
       })
     ).subscribe();
 
-         // Detect job_no change
+    // Detect job_no change
     this.residueEstForm?.get('job_no')?.valueChanges.subscribe(value => {
       this.isDirty = true;
-      
+
     });
 
     this.residueEstForm?.get('bill_to')?.valueChanges.subscribe(value => {
       this.isDirty = true;
-      
     });
 
     // Detect remarks change
@@ -483,6 +482,12 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
     this.route.data.subscribe(routeData => {
       this.isDuplicate = routeData['action'] === 'duplicate';
       this.loadHistoryState();
+
+      if (!this.canEdit()) {
+        this.residueEstForm?.get('bill_to')?.disable();
+        this.residueEstForm?.get('job_no')?.disable();
+        this.residueEstForm?.get('remarks')?.disable();
+      }
     });
   }
 
@@ -634,7 +639,6 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
   selectOwner($event: Event, row: RepairPartItem) {
     this.stopPropagation($event);
     row.owner = !(row.owner || false);
-    this.calculateCost();
   }
 
   checkCompulsoryEst(fields: string[]): boolean {
@@ -810,7 +814,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
     if (index === -1) {
       var newData = [...this.deList, residuePartItem];
       this.updateData(newData);
-      this.isDirty=true;
+      this.isDirty = true;
     }
     this.resetSelectedItemForUpdating();
   }
@@ -928,7 +932,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
           };
           data[result.index] = updatedItem;
           this.updateData(data); // Refresh the data source
-          this.isDirty=true;
+          this.isDirty = true;
         } else {
           const data = [...this.deList];
           data.splice(index, 1);
@@ -1176,7 +1180,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
         residuePart.approve_qty = Utility.convertNumber(residuePart.approve_qty, 0);
         residuePart.cost = Utility.convertNumber(residuePart.cost, 2);
         residuePart.quantity = Utility.convertNumber(residuePart.quantity, 0);
-        
+
         if (typeof residuePart.qty_unit_type_cv == 'object') {
           residuePart.qty_unit_type_cv = data.qty_unit_type_cv?.code_val;
         }
@@ -1213,8 +1217,8 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
         // }
         // else
         // {
-           residuePart.cost = Utility.convertNumber(residuePart.cost, 2);
-           residuePart.quantity = Utility.convertNumber(residuePart.quantity, 0);
+        residuePart.cost = Utility.convertNumber(residuePart.cost, 2);
+        residuePart.quantity = Utility.convertNumber(residuePart.quantity, 0);
         // }
         if (typeof residuePart.qty_unit_type_cv == 'object') {
           residuePart.qty_unit_type_cv = data.qty_unit_type_cv?.code_val;
@@ -1225,8 +1229,8 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
         updResidueItem.residue_part?.push(residuePart);
 
       });
-      
-    
+
+
       updResidueItem.est_cost = this.getTotalCost();
       delete updResidueItem.customer_company;
       delete updResidueItem.storing_order_tank;
@@ -1267,7 +1271,6 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
     this.stopEventTrigger(event);
     this.preventDefault(event);
     this.deleteItem(event, row, index);
-    
   }
 
   handleSaveSuccess(count: any) {
@@ -1281,7 +1284,6 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
         // Navigate to the route and pass the JSON object
         this.router.navigate(['/admin/residue-disposal/estimate-approval'], {
           state: this.historyState
-
         }
         );
       });
@@ -1473,11 +1475,23 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
   }
 
   parse2Decimal(input: number | string | undefined) {
-    return Utility.formatNumberDisplay(input);
+    return Utility.formatNumberDisplay(input, this.isAllowAdd() || this.isAllowEdit() || this.isAllowViewCost());
   }
 
-  calculateCost() {
+  isAllowViewCost() {
+    return this.modulePackageService.hasFunctions(['EXCLUSIVE_COSTING_VIEW']);
+  }
 
+  isAllowAdd() {
+    return !this.residue_guid && this.modulePackageService.hasFunctions(['RESIDUE_DISPOSAL_ESTIMATE_APPROVAL_ADD']);
+  }
+
+  isAllowEdit() {
+    return !!this.residue_guid && this.modulePackageService.hasFunctions(['RESIDUE_DISPOSAL_ESTIMATE_APPROVAL_EDIT']);
+  }
+
+  canEdit() {
+    return this.isAllowAdd() || (this.isAllowEdit() && this.residueDS.canAmend(this.residueItem!));
   }
 
   filterDeletedTemplate(resultList: MasterTemplateItem[] | undefined, customer_company_guid: string): any {
@@ -1497,12 +1511,11 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
   }
 
   canExport(): boolean {
-    var bRetval =!!this.residueItem?.guid;
-    if(bRetval)
-    {
-      var exclusive_status=['NO_ACTION'];
-      bRetval= !exclusive_status.includes(this.residueItem?.status_cv!);
-      
+    var bRetval = !!this.residueItem?.guid;
+    if (bRetval) {
+      var exclusive_status = ['NO_ACTION'];
+      bRetval = !exclusive_status.includes(this.residueItem?.status_cv!);
+
     }
     return bRetval;
   }
@@ -1517,7 +1530,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
     where.customer_company_guid = { eq: custCompanyGuid };
 
     this.packResidueDS.SearchPackageResidue(where, {}).subscribe(data => {
-      this.packResidueList =data.filter(x => !x.delete_dt) || [];
+      this.packResidueList = data.filter(x => !x.delete_dt) || [];
       this.displayPackResidueList = data;
       this.populateResiduePartList(this.residueItem!);
     });
@@ -1805,6 +1818,9 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
   }
 
   isDisabled(): boolean {
+    if (!this.canEdit()) {
+      return true;
+    }
     const validStatus = ['COMPLETED', 'QC_COMPLETED', 'JOB_IN_PROGRESS', 'NO_ACTION']
     return validStatus.includes(this.residueItem?.status_cv!);
   }
@@ -1858,17 +1874,7 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
     } else {
       tempDirection = 'ltr';
     }
-    // const dialogRef = this.dialog.open(CancelFormDialogComponent, {
-    //   width: '380px',
-    //   data: {
-    //     action: 'cancel',
-    //     dialogTitle: this.translatedLangText.ARE_YOU_SURE_NO_ACTION,
-    //     item: [row],
-    //     translatedLangText: this.translatedLangText
-    //   },
-    //   direction: tempDirection
-    // });
-     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: {
         headerText: this.translatedLangText.ARE_YOU_SURE_NO_ACTION,
         allowRemarks: true,
@@ -1901,33 +1907,8 @@ export class ResidueDisposalEstimateApprovalNewComponent extends UnsubscribeOnDe
             this.GoBackPrevious(event);
           }
         });
-        // this.residueDS.cancelResidue(reList).subscribe(result => {
-        //   this.handleCancelSuccess(result?.data?.cancelResidue)
-        // });
       }
     });
-
-
-    // let residueStatus : ResidueStatusRequest = new ResidueStatusRequest();
-    // residueStatus.action="NA";
-    // residueStatus.guid = row?.guid;
-    // residueStatus.sot_guid= row?.sot_guid;
-    // residueStatus.remarks='';
-    // residueStatus.residuePartRequests=[];
-    // row.residue_part?.forEach(d=>{
-    //   var resPart :ResiduePartRequest = new ResiduePartRequest();
-    //   resPart.guid=d.guid;
-    //   resPart.approve_part=false;
-    //   residueStatus.residuePartRequests?.push(resPart);
-    // });
-    //  this.residueDS.updateResidueStatus(residueStatus).subscribe(result=>{
-
-    //   console.log(result)
-    //   this.handleCancelSuccess(result?.data?.updateResidueStatus);
-    //  });
-    // this.residueDS.cancelResidue(reList).subscribe(result => {
-    //   this.handleCancelSuccess(result?.data?.cancelResidue)
-    // });
   }
 
   displayCustomerCompanyName(cc: CustomerCompanyItem): string {
