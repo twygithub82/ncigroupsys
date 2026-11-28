@@ -72,7 +72,7 @@
                         </mat-form-field>
                       </div>
                       <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 col-xs-12 mb-0" hidden>
-                        <mat-form-field class="example-full-width" appearance="fill" >
+                        <mat-form-field class="example-full-width" appearance="fill">
                           <mat-label>{{translatedLangText.EIR_DATE}}</mat-label>
                           <mat-date-range-input [rangePicker]="eir_picker" [max]="getMaxDate()">
                             <input matStartDate placeholder="Start date" formControlName="eir_dt_start">
@@ -308,11 +308,12 @@
                           </div>
                           <div class="col-xl-2-5 col-lg-2-5 col-md-12 col-sm-12 m-b-0 d-none d-md-block ">
                             <span class="header-label font-bold">{{ translatedLangText.CUSTOMER }}:</span>
-                            <span class="value-label text-overflow" >
+                            <span class="value-label text-overflow">
                               {{ item.storing_order?.customer_company?.name }}
                             </span>
                           </div>
-                          <div class="col-xl-2 col-lg-2 col-md-12 col-sm-12 m-b-0 d-none d-md-block custom-padding-left-58">
+                          <div
+                            class="col-xl-2 col-lg-2 col-md-12 col-sm-12 m-b-0 d-none d-md-block custom-padding-left-58">
                             <span class="header-label font-bold">{{ translatedLangText.EIR_DATE }}:</span>
                             <span class="value-label">{{ displayDate(igDS.getInGateItem(item.in_gate)?.eir_dt) }}</span>
                           </div>
@@ -333,6 +334,7 @@
 
                       <div class="ms-2 flex-shrink-0">
                         <div class="d-flex justify-content-end">
+                          @if (isAllowAdd() || isAllowEdit()) {
                           @if (copiedResidueEst) {
                           <button mat-mini-fab color="accent" [matTooltip]="translatedLangText.SELECT_TANK"
                             (click)="pasteResidueEstimate($event, item, copiedResidueEst)">
@@ -344,6 +346,7 @@
                             (click)="addResidueEstimate($event, item)">
                             <mat-icon class="col-white">add</mat-icon>
                           </button>
+                          }
                           }
                         </div>
                       </div>
@@ -438,41 +441,41 @@
                               </button>
 
                               <mat-menu #menu="matMenu">
-                                @if (residueDS.canApprove(residueRow)) {
+                                @if (isAllowEdit() && residueDS.canApprove(residueRow)) {
                                 <button mat-menu-item (click)="approveRow($event,residueRow)">
                                   <mat-icon>check</mat-icon>
                                   <span>{{translatedLangText.APPROVE}}</span>
                                 </button>
-                                } 
-                                @if (residueDS.canNoAction(residueRow)) {
+                                }
+                                @if (isAllowEdit() && residueDS.canNoAction(residueRow)) {
                                 <button mat-menu-item (click)="onNoAction($event,residueRow)">
                                   <mat-icon>close</mat-icon>
                                   <span>{{translatedLangText.NO_ACTION}}</span>
                                 </button>
                                 }
-                                @if (residueDS.canCopy(residueRow)) {
+                                @if ((isAllowEdit() || isAllowEdit()) && residueDS.canCopy(residueRow)) {
                                 <button mat-menu-item (click)="copyResidueEst(residueRow)">
                                   <mat-icon>content_copy</mat-icon>
                                   <span>{{translatedLangText.COPY}}</span>
                                 </button>
                                 }
-                                @if (residueDS.canRollback(residueRow)) {
+                                @if (isAllowEdit() && residueDS.canRollback(residueRow)) {
                                 <button mat-menu-item (click)="rollbackRow(residueRow)">
                                   <mat-icon>undo</mat-icon>
                                   <span>{{translatedLangText.ROLLBACK}}</span>
                                 </button>
                                 }
-                                @if (residueDS.canCancel(residueRow)) {
+                                @if (isAllowEdit() && residueDS.canCancel(residueRow)) {
                                 <button mat-menu-item (click)="cancelRow(residueRow)">
                                   <mat-icon>delete_forever</mat-icon>
                                   <span>{{translatedLangText.DELETE}}</span>
                                 </button>
                                 }
-                                
-                                 @if (canExport(residueRow) && modulePackageService.AllowPdfReport()) {
+
+                                @if (canExport(residueRow) && modulePackageService.AllowPdfReport()) {
                                 <button mat-menu-item (click)="onExport($event,residueRow)">
                                   <i class="fas fa-file-export"></i>
-                                    {{translatedLangText.EXPORT}}
+                                  {{translatedLangText.EXPORT}}
                                 </button>
                                 }
                               </mat-menu>

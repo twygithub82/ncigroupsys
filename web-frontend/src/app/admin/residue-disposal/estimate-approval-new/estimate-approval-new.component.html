@@ -165,8 +165,7 @@
                       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 m-b-0">
                         <mat-form-field class="example-full-width" appearance="fill">
                           <mat-label>{{translatedLangText.JOB_REFERENCE}}</mat-label>
-                          <input matInput formControlName="job_no"
-                            [readonly]="!(residueDS.canAmend(this.residueItem!))">
+                          <input matInput formControlName="job_no">
                         </mat-form-field>
                       </div>
                     </div>
@@ -176,8 +175,7 @@
                       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 m-b-0">
                         <mat-form-field class="example-full-width" appearance="fill">
                           <mat-label>{{translatedLangText.REMARKS}}</mat-label>
-                          <input matInput formControlName="remarks"
-                            [readonly]="!(residueDS.canAmend(this.residueItem!))">
+                          <input matInput formControlName="remarks">
                         </mat-form-field>
                       </div>
                     </div>
@@ -207,7 +205,7 @@
             </div>
             }
             @if (!(sotDS.loadingSubject | async)) {
-            @if (residueDS.canAmend(this.residueItem!)) {
+            @if (canEdit()) {
             <div class="row">
               @if (!isMobile) {
               <div class="col-xl-3 col-lg-3 col-md-12 col-sm-12 mb-1">
@@ -232,7 +230,8 @@
               <div class="col-xl-2 col-lg-2 col-md-12 col-sm-12 mb-2">
                 <mat-form-field class="example-full-width">
                   <mat-label>{{translatedLangText.QUANTITY}}</mat-label>
-                  <input  tlxFormInput matInput  [formControl]="newQty" type="text" min="0" required="true" [allowDecimal]="false" appNumericText >
+                  <input tlxFormInput matInput [formControl]="newQty" type="text" min="0" required="true"
+                    [allowDecimal]="false" appNumericText>
                   <mat-error *ngIf="newQty.hasError('required')">
                   </mat-error>
                 </mat-form-field>
@@ -294,7 +293,7 @@
                       {{i+1}}
                       @if (isMobile) {
                       <span>
-                        @if (residueDS.canAmend(this.residueItem!)) {
+                        @if (canEdit()) {
                         @if (!row.delete_dt){
                         <button mat-icon-button (click)="handleDelete($event, row, row.index)"
                           class="tbl-action-btn text-custom-danger">
@@ -330,22 +329,22 @@
                       {{translatedLangText.QUANTITY}}
                     </mat-header-cell>
                     <mat-cell mat-cell *matCellDef="let row"
-                      [ngClass]="'tbl-col-width-per-1_5-xl tbl-col-width-per-12-lg tbl-col-width-per-12-md tbl-col-width-per-12-sm'">
+                      [ngClass]="'tbl-col-width-per-1_5-xl tbl-col-width-per-12-lg tbl-col-width-per-12-md tbl-col-width-per-12-sm justify-content-center'">
                       <span class="mobile-label">{{translatedLangText.QTY}}:</span>
                       @if(!isMobile) {
                       <tlx-form-field customClass="mat-table-form-txt-40px">
                         <mat-form-field>
                           @if(IsApproved())
                           {
-                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.approve_qty" [allowDecimal]="false"
-                            (change)="updateAction(row);" [disabled]="isDisabled()" (wheel)="preventDefault($event)"
-                            (focus)="selectText($event)" type="number" min="0">
+                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.approve_qty" appNumericText
+                            [allowDecimal]="false" (change)="updateAction(row);" [disabled]="isDisabled()"
+                            (wheel)="preventDefault($event)" (focus)="selectText($event)" type="text" min="0">
                           }
                           @else
                           {
-                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.quantity" [allowDecimal]="false"
-                            (change)="updateAction(row);" [disabled]="isDisabled()" (wheel)="preventDefault($event)"
-                            (focus)="selectText($event)" type="number" min="0">
+                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.quantity" appNumericText
+                            [allowDecimal]="false" (change)="updateAction(row);" [disabled]="isDisabled()"
+                            (wheel)="preventDefault($event)" (focus)="selectText($event)" type="text" min="0">
                           }
                         </mat-form-field>
                       </tlx-form-field>
@@ -400,25 +399,35 @@
                       {{translatedLangText.PRICE}}
                     </mat-header-cell>
                     <mat-cell mat-cell *matCellDef="let row"
-                      [ngClass]="'tbl-col-width-per-1_5-xl tbl-col-width-per-12-lg tbl-col-width-per-12-md tbl-col-width-per-12-sm'">
+                      [ngClass]="'tbl-col-width-per-1_5-xl tbl-col-width-per-12-lg tbl-col-width-per-12-md tbl-col-width-per-12-sm' + (!isMobile && !isAllowViewCost() ? ' justify-content-center' : '')">
                       <span class="mobile-label">{{translatedLangText.PRICE}}:</span>
                       @if(!isMobile) {
+                      @if(isAllowViewCost()) {
                       <tlx-form-field customClass="mat-table-form-txt-40px">
                         <mat-form-field>
                           @if(IsApproved())
                           {
-                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.approve_cost"
+                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.approve_cost" appNumericText
                             (change)="updateAction(row);" [disabled]="isDisabled()" (wheel)="preventDefault($event)"
-                            (focus)="selectText($event)" type="number" min="0">
+                            (focus)="selectText($event)" type="text" min="0">
                           }
                           @else
                           {
-                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.cost"
+                          <input class="text-end" tlxFormInput matInput [(ngModel)]="row.cost" appNumericText
                             (change)="updateAction(row);" [disabled]="isDisabled()" (wheel)="preventDefault($event)"
-                            (focus)="selectText($event)" type="number" min="0">
+                            (focus)="selectText($event)" type="text" min="0">
                           }
                         </mat-form-field>
                       </tlx-form-field>
+                      }
+                      @else {
+                      @if(IsApproved()) {
+                      <span class="text-center">{{parse2Decimal(row.approve_cost)}}</span>
+                      }
+                      @else {
+                      <span class="text-center">{{parse2Decimal(row.cost)}}</span>
+                      }
+                      }
                       }
                       @else {
                       @if(IsApproved()) {
@@ -476,7 +485,7 @@
                     </mat-header-cell>
                     <mat-cell *matCellDef="let row;"
                       [ngClass]="'tbl-col-width-per-1-xl tbl-col-width-per-12-lg tbl-col-width-per-12-md tbl-col-width-per-12-sm d-flex justify-content-end'">
-                      @if (residueDS.canAmend(this.residueItem!)) {
+                      @if (canEdit()) {
                       @if (!row.delete_dt){
                       <button mat-icon-button (click)="handleDelete($event, row, row.index)"
                         class="tbl-action-btn text-custom-danger">
@@ -557,11 +566,13 @@
                 {{translatedLangText.EXPORT}}
               </button>
               }
-              @if (residueDS.canAmend(this.residueItem!)||this.isDuplicate) {
-              @if(isAllowToSaveSubmit())
+              @if ((this.isAllowAdd() || this.isAllowEdit()) && residueDS.canAmend(this.residueItem!) ||
+              this.isDuplicate) {
+              @if (isAllowToSaveSubmit())
               {
-              <button mat-flat-button color="primary" [disabled]="(residueDS.loading$ | async)||(isExportingPDF)||!isDirty"
-                class="m-r-5" (click)="onFormSubmit()">
+              <button mat-flat-button color="primary"
+                [disabled]="(residueDS.loading$ | async) || (isExportingPDF) || !isDirty" class="m-r-5"
+                (click)="onFormSubmit()">
                 <mat-icon>
                   @if (!(residueDS.loading$ | async)) {
                   save
@@ -573,7 +584,7 @@
               </button>
               }
               }
-              @if (canApprove()) {
+              @if (this.isAllowEdit() && canApprove()) {
               <button mat-flat-button color="basic"
                 [disabled]="(residueDS.loading$ | async) ||(!IsAbleToApprove())||(isExportingPDF)"
                 class="m-r-5 green-button" (click)="approveRow($event)">
@@ -587,7 +598,7 @@
                 {{ isEstimateApproved() ? translatedLangText.UPDATE : translatedLangText.APPROVE }}
               </button>
               }
-              @if (residueDS.canRollback(this.residueItem!)) {
+              @if (this.isAllowEdit() && residueDS.canRollback(this.residueItem!)) {
               <button mat-flat-button color="accent" [disabled]="(residueDS.loading$ | async)||(isExportingPDF)"
                 class="m-r-5" (click)="rollbackRow($event)">
                 <mat-icon>
@@ -613,7 +624,7 @@
                 {{translatedLangText.DELETE}}
               </button>
               } -->
-              @if (residueDS.canNoAction(residueItem!)) {
+              @if (this.isAllowEdit() && residueDS.canNoAction(residueItem!)) {
               <button mat-flat-button [disabled]="(residueDS.loading$ | async)||(isExportingPDF)"
                 class="m-r-5 red-button" (click)="onNoAction($event,residueItem!)">
                 <mat-icon>
