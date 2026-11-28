@@ -30,7 +30,7 @@ export const PACKAGE_ROUTE: Routes = [
     path: "package-repair",
     component: PackageRepairComponent,
     canActivate: [AuthGuard],
-    data: { expectedFunctions: ['PACKAGE_REPAIR_EDIT', 'PACKAGE_REPAIR_DELETE', 'PACKAGE_REPAIR_VIEW', 'PACKAGE_REPAIR_COST', 'PACKAGE_REPAIR_HOUR', 'PACKAGE_REPAIR_REMARKS', 'PACKAGE_REPAIR_COST_PERCENTAGE', 'PACKAGE_REPAIR_HOUR_PERCENTAGE'] }
+    data: { expectedFunctions: ['PACKAGE_REPAIR_EDIT', 'PACKAGE_REPAIR_DELETE', 'PACKAGE_REPAIR_VIEW'] }
   },
   {
     path: "package-steam",
