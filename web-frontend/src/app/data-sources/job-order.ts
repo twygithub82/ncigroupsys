@@ -881,7 +881,7 @@ export class JobOrderDS extends BaseDataSource<JobOrderItem> {
       );
   }
 
-  searchStartedJobOrder(where?: any, order?: any, first?: any, after?: any, last?: any, before?: any): Observable<JobOrderItem[]> {
+  searchStartedJobOrder(where?: any, order?: any, first: any=100, after?: any, last?: any, before?: any): Observable<JobOrderItem[]> {
     this.loadingSubject.next(true);
     return this.apollo
       .query<any>({
