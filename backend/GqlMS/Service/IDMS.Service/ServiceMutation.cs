@@ -44,7 +44,7 @@ namespace IDMS.Service.GqlTypes
                     {
                         if (string.IsNullOrEmpty(item.guid))
                         {
-                            if (item.job_type_cv.ToUpper() == "CLEANING" || item.job_type_cv.ToUpper() == "STEAM")
+                            if (item.job_type_cv.ToUpper() == JobType.CLEANING || item.job_type_cv.ToUpper() == JobType.STEAM || item.job_type_cv.ToUpper() == JobType.RESIDUE)
                             {
                                 if (await IsBayOccupied(context, item.team_guid, item.job_type_cv.ToUpper()))
                                 {
