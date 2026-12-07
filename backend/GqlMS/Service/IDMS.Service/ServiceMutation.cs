@@ -44,12 +44,12 @@ namespace IDMS.Service.GqlTypes
                     {
                         if (string.IsNullOrEmpty(item.guid))
                         {
-                            if (item.job_type_cv.ToUpper() == JobType.CLEANING || item.job_type_cv.ToUpper() == JobType.STEAM || item.job_type_cv.ToUpper() == JobType.RESIDUE)
+                            if (item.job_type_cv.ToUpper() == JobType.CLEANING || item.job_type_cv.ToUpper() == JobType.STEAM)
                             {
                                 if (await IsBayOccupied(context, item.team_guid, item.job_type_cv.ToUpper()))
                                 {
                                     _logger.LogError("AssignJobOrder transaction failed, same bay already been used");
-                                    throw new GraphQLException(new Error("This bay is already occupied.", "BAY_OCCUPIED"));
+                                    throw new GraphQLException(new Error("This bay is already occupied, new job_order failed.", "BAY_OCCUPIED"));
                                 }
                             }
                            
@@ -72,20 +72,34 @@ namespace IDMS.Service.GqlTypes
                         }
                         else
                         {
-                            var updateJobOrder = new job_order() { guid = item.guid };
-                            context.Attach(updateJobOrder);
+                            //var updateJobOrder = new job_order() { guid = item.guid };
+                            //context.Attach(updateJobOrder);
 
-                            currentJobOrderGuid = item.guid;
-                            updateJobOrder.remarks = item.remarks;
-                            updateJobOrder.team_guid = item.team_guid;
-                            updateJobOrder.job_type_cv = item.job_type_cv;
-                            updateJobOrder.total_hour = item.total_hour;
-                            //updateJobOrder.working_hour = item.working_hour;
-                            updateJobOrder.remarks = item.remarks;
-                            updateJobOrder.update_by = user;
-                            updateJobOrder.update_dt = currentDateTime;
+                            var updateJobOrder = await context.job_order.FindAsync(item.guid);
+                            if (updateJobOrder != null) 
+                            {
+                                if (item.job_type_cv.ToUpper() == JobType.CLEANING || item.job_type_cv.ToUpper() == JobType.STEAM)
+                                {
+                                    if (updateJobOrder.sot_guid != item.sot_guid)
+                                    {
+                                        _logger.LogError("AssignJobOrder transaction failed, same bay already been used");
+                                        throw new GraphQLException(new Error("This bay is already occupied, updates job_order failed.", "BAY_OCCUPIED"));
+                                    }
 
-                            _logger.LogInformation("Updated job_order {JobOrderGuid} by {User}", item.guid, user);
+                                }
+                                currentJobOrderGuid = item.guid;
+                                updateJobOrder.remarks = item.remarks;
+                                updateJobOrder.team_guid = item.team_guid;
+                                updateJobOrder.job_type_cv = item.job_type_cv;
+                                updateJobOrder.total_hour = item.total_hour;
+                                updateJobOrder.remarks = item.remarks;
+                                updateJobOrder.update_by = user;
+                                updateJobOrder.update_dt = currentDateTime;
+
+                                _logger.LogInformation("Updated job_order {JobOrderGuid} by {User}", item.guid, user);
+
+                            }
+                          
                         }
 
                         await AssignPartToJob(context, currentDateTime, user, item.job_type_cv, currentJobOrderGuid, item.part_guid, item.process_guid);
