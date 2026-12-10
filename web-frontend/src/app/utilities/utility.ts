@@ -34,6 +34,14 @@ import { Q } from "@angular/cdk/keycodes";
 
 export class Utility {
 
+  // Apollo surfaces a GraphQL error's extensions.code in different places depending on
+  // how it came back: graphQLErrors on a normal 200 response, or nested under
+  // networkError.error when the gateway responds with a non-2xx HTTP status - check both.
+  static getGraphQLErrorCode(error: any): string | undefined {
+    return error?.graphQLErrors?.[0]?.extensions?.['code']
+      ?? error?.networkError?.error?.errors?.[0]?.extensions?.['code'];
+  }
+
   static compressImageByMP(
     file: File,
     targetMP = 1.2,

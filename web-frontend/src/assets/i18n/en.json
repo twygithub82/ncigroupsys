@@ -1447,8 +1447,8 @@
     "DELETE-BILLING-BRANCH": "This billing branch will be permanently deleted. Do you want to continue?",
     "SELECT-TO": "--Select--To-",
     "REQUIRED": "Required",
-    "PREINSPECTION-S":"Pre-Ins"
-
+    "PREINSPECTION-S": "Pre-Ins",
+    "BAY-ALREADY-ASSIGNED": "Bay already assigned."
   },
   "CLEAN-PROCEDURES": {
     "TEXT": "Cleaning Procedures",
