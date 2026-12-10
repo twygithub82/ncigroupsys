@@ -119,6 +119,7 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
   profileNameControl = new UntypedFormControl();
   custCompClnCatDS: CustomerCompanyCleaningCategoryDS;
   cleaningTotalHours: number = 3;
+  isSaving: boolean = false;
 
   isMobile = false;
 
@@ -236,7 +237,9 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
     ESTIMATE_NO: 'COMMON-FORM.ESTIMATE-NO',
     ROLLBACK: 'COMMON-FORM.ROLLBACK',
     ARE_SURE_ROLLBACK: 'COMMON-FORM.ARE-YOU-SURE-ROLLBACK',
-    ARE_SURE_COMPLETE: 'COMMON-FORM.ARE-YOU-SURE-COMPLETE'
+    ARE_SURE_COMPLETE: 'COMMON-FORM.ARE-YOU-SURE-COMPLETE',
+    BAY_ALREADY_ASSIGNED: 'COMMON-FORM.BAY-ALREADY-ASSIGNED',
+    GENERIC_ERROR: 'COMMON-FORM.SOMETHING-WENT-WRONG-TRY-AGAIN-LATER',
   };
 
   selectedItems: any;
@@ -486,9 +489,11 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
       this.translate.get(this.langText.SAVE_SUCCESS).subscribe((res: string) => {
         successMsg = res;
         ComponentUtil.showCustomNotification('check_circle', 'snackbar-success', successMsg, 'top', 'center', this.snackBar)
+        this.isSaving = false;
         this.dialogRef.close(count);
-
       });
+    } else {
+      this.isSaving = false;
     }
   }
 
@@ -502,17 +507,8 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
     }
 
     return retval;
-    // retval =selItem.job_order?.status_cv==="COMPLETED" && selItem.status_cv!=="COMPLETED";
-    // if(!retval)
-    // {
-    //   if(selItem.status_cv==="APPROVED")
-    //   {
-    //     var tankNo = this.selectedItems[0].storing_order_tank?.tank_no;
-    //     retval=this.isTeamContainTheTank(tankNo);
-    //   }
-    // }
-    //return retval;
   }
+
   abort(event: Event) {
 
     event.preventDefault();
@@ -539,8 +535,8 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
   }
 
   save() {
-
-    if (!this.pcForm?.valid) return;
+    if (!this.pcForm?.valid || this.isSaving) return;
+    this.isSaving = true;
 
     var selItem = this.selectedItems[0];
     var newJobOrderReq: JobOrderRequest = new JobOrderRequest();
@@ -560,39 +556,60 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
 
     if (selItem.job_order) {
       newJobOrderReq.guid = selItem.job_order.guid;
-      // var joGuids:string[]=[];
-      // joGuids.push(selItem.job_order.guid);
-      // this.jobOrderDS?.deleteJobOrder(joGuids).subscribe(result=>{
-      //   console.log(result);
-      // });
     }
 
-    this.jobOrderDS?.assignJobOrder(newJobOrderReq).subscribe(result => {
-      if (result.data.assignJobOrder > 0) {
+    this.jobOrderDS?.assignJobOrder(newJobOrderReq).subscribe({
+      next: result => {
+        if (result?.errors?.length) {
+          // The gateway can resolve this as a normal `next` emission (data: null, errors
+          // populated) instead of erroring the Observable - handle both shapes the same way.
+          this.onAssignJobOrderError({ graphQLErrors: result.errors });
+          return;
+        }
+        if (result.data.assignJobOrder > 0) {
 
+          var steamItem: any = new SteamStatusRequest();
+          steamItem.guid = selItem.guid;
+          steamItem.action = "ASSIGN";
+          steamItem.sot_guid = selItem.storing_order_tank?.guid;
+          steamItem.remarks = selItem.remarks;
+          this.steamDs.updateSteamStatus(steamItem).subscribe({
+            next: result => {
+              if (result.data.updateSteamingStatus > 0) {
+                this.handleSaveSuccess(result.data.updateSteamingStatus);
+              } else {
+                this.isSaving = false;
+                ComponentUtil.showCustomNotification('error', 'snackbar-danger', this.translatedLangText.GENERIC_ERROR, 'top', 'center', this.snackBar);
+              }
+            },
+            error: () => {
+              this.isSaving = false;
+              ComponentUtil.showCustomNotification('error', 'snackbar-danger', this.translatedLangText.GENERIC_ERROR, 'top', 'center', this.snackBar);
+            }
+          });
 
-        // let cleanGuid =selItem.guid;
-        // let process_status="ASSIGN";
-        // this.updateJobProcessStatus(cleanGuid,job_type,process_status);
-
-
-        var steamItem: any = new SteamStatusRequest();
-        steamItem.guid = selItem.guid;
-        steamItem.action = "ASSIGN";
-        steamItem.sot_guid = selItem.storing_order_tank?.guid;
-        steamItem.remarks = selItem.remarks;
-        this.steamDs.updateSteamStatus(steamItem).subscribe(result => {
-          if (result.data.updateSteamingStatus > 0) {
-            this.handleSaveSuccess(result.data.updateSteamingStatus);
-          }
-
-        });
-
-
-      }
+        } else {
+          this.isSaving = false;
+          ComponentUtil.showCustomNotification('error', 'snackbar-danger', this.translatedLangText.GENERIC_ERROR, 'top', 'center', this.snackBar);
+        }
+      },
+      error: (error) => this.onAssignJobOrderError(error)
     });
+  }
 
-
+  onAssignJobOrderError(error?: any) {
+    this.isSaving = false;
+    // The backend's error code (not its message/text - kept frontend-only for multi-lingual
+    // support) tells us whether this was specifically a bay-conflict rejection.
+    const code = Utility.getGraphQLErrorCode(error);
+    if (code === 'BAY_ALREADY_ASSIGNED') {
+      ComponentUtil.showCustomNotification('error', 'snackbar-danger', this.translatedLangText.BAY_ALREADY_ASSIGNED, 'top', 'center', this.snackBar);
+      // Another user/tab grabbed this bay first - refresh so the grid reflects reality.
+      this.pcForm.patchValue({ team_allocation: '' });
+      this.queryOccupiedTeam();
+    } else {
+      ComponentUtil.showCustomNotification('error', 'snackbar-danger', this.translatedLangText.GENERIC_ERROR, 'top', 'center', this.snackBar);
+    }
   }
 
   preventDefault(event: Event) {
@@ -807,7 +824,7 @@ export class FormDialogComponent extends UnsubscribeOnDestroyAdapter {
   canSave(): boolean {
     let retval: boolean = false;
 
-    retval = !!this.pcForm?.get("team_allocation")?.value;
+    retval = !!this.pcForm?.get("team_allocation")?.value && !this.isSaving;
     return retval;
   }
 
