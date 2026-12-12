@@ -82,8 +82,10 @@ import { ComponentUtil } from 'app/utilities/component-util';
 import { HAS_AV_DATE_TANK_STATUS, Utility } from 'app/utilities/utility';
 import * as moment from 'moment';
 import { Moment } from 'moment';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, forkJoin, from } from 'rxjs';
 import { map } from 'rxjs/operators';
+import * as JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 import { AddPurposeFormDialogComponent } from './add-purpose-form-dialog/add-purpose-form-dialog.component';
 import { ConfirmationRemarksFormDialogComponent } from './confirmation-remarks-form-dialog/confirmation-remarks-form-dialog.component';
 import { EditGateDetailsFormDialogComponent } from './edit-gate-details-form-dialog/edit-gate-details-form-dialog.component';
@@ -519,6 +521,7 @@ export class TankMovementDetailsComponent extends UnsubscribeOnDestroyAdapter im
     AMOUNT_$: "COMMON-FORM.AMOUNT-$",
     DEPOT_COST: "MENUITEMS.TARIFF.LIST.TARIFF-DEPOT",
     DOWNLOAD: "COMMON-FORM.EXPORT",
+    DOWNLOAD_ZIP: "COMMON-FORM.DOWNLOAD-ZIP",
     EXPORT: "COMMON-FORM.EXPORT",
     FLAT: "COMMON-FORM.FLAT",
     HOURLY: "COMMON-FORM.HOURLY",
@@ -544,6 +547,7 @@ export class TankMovementDetailsComponent extends UnsubscribeOnDestroyAdapter im
     PRE_REPAIR_MAPPING_CHART: 'COMMON-FORM.PRE-REPAIR-MAPPING-CHART',
     POST_REPAIR_MAPPING_CHART: 'COMMON-FORM.POST-REPAIR-MAPPING-CHART',
     PHOTOS: 'COMMON-FORM.PHOTOS',
+    DOWNLOAD_ERROR: 'COMMON-FORM.SOMETHING-WENT-WRONG-TRY-AGAIN-LATER',
     GATE_OUT_DATE: 'COMMON-FORM.GATE-OUT-DATE',
     CLEANING_DETAILS: 'COMMON-FORM.CLEANING-DETAILS',
     CLEANING_COST: 'COMMON-FORM.CLEANING-COST',
@@ -674,6 +678,7 @@ export class TankMovementDetailsComponent extends UnsubscribeOnDestroyAdapter im
   isImageLoading$: Observable<boolean> = this.fileManagerService.loading$;
   igsImages: any[] = [];
   ogsImages: any[] = [];
+  isDownloadingPhotos: boolean = false;
 
   accordionSections = {
     tank_details: "tank_details",
@@ -2312,6 +2317,51 @@ export class TankMovementDetailsComponent extends UnsubscribeOnDestroyAdapter im
     });
   }
 
+  downloadImagesAsZip(event: Event, images: any[], zipFileName: string) {
+    event.preventDefault();
+    event.stopPropagation();
+    const photoImages = images?.filter(img => Utility.isImageUrl(img.url)) ?? [];
+    if (!photoImages.length || this.isDownloadingPhotos) return;
+    this.isDownloadingPhotos = true;
+
+    // Use fetch() instead of HttpClient - HttpClient routes through the app's
+    // TokenInterceptor, which attaches our own Bearer token to every request and
+    // makes blob storage reject it (403: "Authorization header ... signature").
+    const downloads = photoImages.map((img, index) =>
+      from(fetch(img.url).then(res => res.blob())).pipe(
+        map(blob => ({ blob, name: this.getPhotoZipEntryName(img, index) }))
+      )
+    );
+
+    this.subs.sink = forkJoin(downloads).subscribe({
+      next: (files) => {
+        const zip = new JSZip();
+        files.forEach(f => zip.file(f.name, f.blob));
+        zip.generateAsync({ type: 'blob' }).then((content: Blob) => {
+          saveAs(content, `${zipFileName}.zip`);
+          this.isDownloadingPhotos = false;
+        });
+      },
+      error: () => {
+        this.isDownloadingPhotos = false;
+        ComponentUtil.showNotification('snackbar-error', this.translatedLangText.DOWNLOAD_ERROR, 'top', 'center', this.snackBar);
+      }
+    });
+  }
+
+  private getPhotoZipEntryName(img: any, index: number): string {
+    let ext = 'jpg';
+    try {
+      const pathname = new URL(img.url).pathname;
+      const lastSegment = pathname.split('/').pop();
+      if (lastSegment?.includes('.')) {
+        ext = lastSegment.split('.').pop()!;
+      }
+    } catch { }
+    const base = (img.description || `photo_${index + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+    return `${base}_${index + 1}.${ext}`;
+  }
+
   uploadImages(guid: string) {
     // const leftImg = this.surveyForm?.get('leftImage')?.value;
     // const rearImg = this.surveyForm?.get('rearImage')?.value;
@@ -3278,7 +3328,7 @@ export class TankMovementDetailsComponent extends UnsubscribeOnDestroyAdapter im
               console.log('Files retrieved successfully:', response);
               if (response?.length) {
                 console.log("file_management:", response)
-                this.igsImages = response.filter((f: any) => f.description !== 'IN_GATE_EIR');
+                this.igsImages = response.filter((f: any) => f.description !== 'IN_GATE_EIR' && Utility.isImageUrl(f.url));
                 // this.populateImages(response)
               }
             },
@@ -3314,7 +3364,7 @@ export class TankMovementDetailsComponent extends UnsubscribeOnDestroyAdapter im
               console.log('Files retrieved successfully:', response);
               if (response?.length) {
                 console.log("file_management:", response)
-                this.ogsImages = response.filter((f: any) => f.description !== 'IN_GATE_EIR');
+                this.ogsImages = response.filter((f: any) => f.description !== 'IN_GATE_EIR' && Utility.isImageUrl(f.url));
                 // this.populateImages(response)
               }
             },

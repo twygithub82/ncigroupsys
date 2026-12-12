@@ -653,7 +653,13 @@
                                     <td><span
                                         [ngClass]="{'text-decoration-underline cursor-pointer': igsImages.length > 0}"
                                         (click)="previewImagesDialog($event, igsImages)">{{ igsImages.length || "-"
-                                        }}</span></td>
+                                        }}</span>
+                                      @if (igsImages.length > 0) {
+                                      <span class="text-decoration-underline cursor-pointer m-l-5"
+                                        [matTooltip]="translatedLangText.DOWNLOAD_ZIP"
+                                        (click)="!isDownloadingPhotos && downloadImagesAsZip($event, igsImages, 'IN_GATE_PHOTOS_' + (sot?.tank_no || ''))">(zip)</span>
+                                      }
+                                    </td>
                                   </tr>
                                 </tbody>
                               </table>
@@ -706,7 +712,13 @@
                                     <td><span
                                         [ngClass]="{'text-decoration-underline cursor-pointer': ogsImages.length > 0}"
                                         (click)="previewImagesDialog($event, ogsImages)">{{ ogsImages.length || "-"
-                                        }}</span></td>
+                                        }}</span>
+                                      @if (ogsImages.length > 0) {
+                                      <span class="text-decoration-underline cursor-pointer m-l-5"
+                                        [matTooltip]="translatedLangText.DOWNLOAD_ZIP"
+                                        (click)="!isDownloadingPhotos && downloadImagesAsZip($event, ogsImages, 'OUT_GATE_PHOTOS_' + (sot?.tank_no || ''))">(zip)</span>
+                                      }
+                                    </td>
                                   </tr>
                                 </tbody>
                               </table>
