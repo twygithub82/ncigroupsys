@@ -42,6 +42,15 @@ export class Utility {
       ?? error?.networkError?.error?.errors?.[0]?.extensions?.['code'];
   }
 
+  static isImageUrl(url: string): boolean {
+    try {
+      const pathname = new URL(url).pathname.toLowerCase();
+      return /\.(jpe?g|png|gif|bmp|webp|svg)$/.test(pathname);
+    } catch {
+      return true;
+    }
+  }
+
   static compressImageByMP(
     file: File,
     targetMP = 1.2,
