@@ -4,12 +4,49 @@ import jsPDF from 'jspdf';
 export class KoreanFontHelper {
   private static isRegistered = false;
   private static fontName = 'KoreanFont'; // Use a simple name
-  
-  static initialize(pdf: jsPDF): boolean {
+  private static registeredDocs = new WeakSet<jsPDF>();
+
+  private static clean(data: any): string {
+    return String(data).replace(/^data:.*?;base64,/, '');
+  }
+
+ static initialize(pdf: jsPDF): boolean {
+    if (KoreanFontHelper.registeredDocs.has(pdf)) return true;
+
+    const regularData = (window as any).FontNotoSansKR;
+    const boldData = (window as any).FontNotoSansKRBold;
+
+    if (!regularData) {
+      console.error('❌ window.FontNotoSansKR is undefined');
+      return false;
+    }
+
+    try {
+      pdf.addFileToVFS('KoreanFont-Regular.ttf', KoreanFontHelper.clean(regularData));
+      pdf.addFont('KoreanFont-Regular.ttf', KoreanFontHelper.fontName, 'normal');
+
+      if (boldData) {
+        pdf.addFileToVFS('KoreanFont-Bold.ttf', KoreanFontHelper.clean(boldData));
+        pdf.addFont('KoreanFont-Bold.ttf', KoreanFontHelper.fontName, 'bold');
+      } else {
+        console.warn('⚠️ window.FontNotoSansKRBold not found, bold will use regular weight');
+        pdf.addFont('KoreanFont-Regular.ttf', KoreanFontHelper.fontName, 'bold');
+      }
+
+      pdf.setFont(KoreanFontHelper.fontName, 'normal');
+      KoreanFontHelper.registeredDocs.add(pdf);
+      return true;
+    } catch (e) {
+      console.error('❌ Failed to register Korean font:', e);
+      return false;
+    }
+  }
+
+  static initialize_b1(pdf: jsPDF): boolean {
     try {
       // Get the font data from window
       const fontData = (window as any).FontNotoSansKR;
-      
+      const fontData_bold= (window as any).FontNotoSansKRBold;
       if (!fontData) {
         console.error('❌ Korean font data not found on window');
         return false;
@@ -20,8 +57,9 @@ export class KoreanFontHelper {
       // CRITICAL: Register with a SIMPLE name
       // This is the most important part - use a simple name without special characters
       pdf.addFileToVFS('KoreanFont.ttf', fontData);
+      pdf.addFileToVFS('KoreanFont_Bold.ttf', fontData);
       pdf.addFont('KoreanFont.ttf', 'KoreanFont', 'normal');
-      
+      pdf.addFont('KoreanFont.ttf', 'KoreanFont', 'bold');
       // Verify registration by trying to set the font
       try {
         pdf.setFont('KoreanFont', 'normal');
@@ -141,7 +179,16 @@ export class KoreanFontHelper {
   }
 
    
-  
+  static getCellText(cell: any): string {
+  if (cell == null) return '';
+  if (typeof cell === 'string' || typeof cell === 'number') return String(cell);
+  return String(cell.content ?? '');
+}
+
+// Returns true if any cell in the data contains Korean
+static dataHasKorean(data: any[][]): boolean {
+  return data.some(row => row.some(cell => this.hasKorean(this.getCellText(cell))));
+}
   // Clean address and extract Korean part
   static parseAddress(fullAddress: string): {
     englishPart: string;

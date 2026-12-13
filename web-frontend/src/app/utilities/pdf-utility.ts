@@ -65,8 +65,78 @@ export class PDFUtility {
   // }
 
 
-
   static addText(
+    pdf: jsPDF,
+    content: string,
+    topPos: number,
+    leftPos: number,
+    fontSize: number,
+    bold: boolean = false,
+    fontFamily: string = 'helvetica',
+    wrap: boolean = false,
+    maxWidth: number = 0,
+    underline: boolean = false,
+    textColor: string = '#000000'
+  ): number {
+    let crtY = topPos;
+    const text = content ?? '';
+
+    // Switch to the Korean font if the text contains Hangul
+    let activeFont = fontFamily;
+    if (KoreanFontHelper.hasKorean(text)) {
+      // Check this pdf instance, not just the static flag,
+      // because the font lives in each jsPDF instance's VFS
+      const registered = !!pdf.getFontList()[KoreanFontHelper.getFontName()];
+      if (registered || KoreanFontHelper.initialize(pdf)) {
+        activeFont = KoreanFontHelper.getFontName();
+      } else {
+        console.warn('Korean font unavailable, falling back to', fontFamily);
+      }
+    }
+
+    const fontStyle = bold ? 'bold' : 'normal';
+    pdf.setFont(activeFont, fontStyle);
+    pdf.setFontSize(fontSize);
+    pdf.setTextColor(textColor);
+
+    if (activeFont == KoreanFontHelper.getFontName()) {
+      console.log('addText debug', {
+        text,
+        codepoints: [...text].slice(0, 8).map(c => c.charCodeAt(0).toString(16)),
+        requestedFont: activeFont,
+        requestedStyle: fontStyle,
+        currentFont: pdf.getFont(),   // check fontName and fontStyle here
+        fontList: pdf.getFontList()
+      });
+    }
+
+    // Handle wrapping (after setFont so widths are measured with the right font)
+    let lines: string[] = [text];
+    if (wrap && maxWidth > 0) {
+      lines = pdf.splitTextToSize(text, maxWidth);
+    }
+
+    // Print the text line(s)
+    pdf.text(lines, leftPos, crtY);
+
+    // Calculate total text height
+    const lineHeight = fontSize * 0.3528 * 1.2;
+    const totalHeight = lines.length * lineHeight;
+
+    // Handle underline for all lines
+    if (underline) {
+      lines.forEach((line, index) => {
+        const textWidth = pdf.getStringUnitWidth(line) * fontSize / pdf.internal.scaleFactor;
+        const underlineY = crtY + (index * lineHeight) + 0.8;
+        pdf.setLineWidth(0.1);
+        pdf.line(leftPos, underlineY, leftPos + textWidth, underlineY);
+      });
+    }
+
+    return crtY + totalHeight;
+  }
+
+  static addText_b1(
     pdf: jsPDF,
     content: string,
     topPos: number,
@@ -181,7 +251,56 @@ export class PDFUtility {
     return totalHeight;
   }
 
-  static AddTextAtRightCornerPage(pdf: jsPDF, text: string, pageWidth: number, leftMargin: number, rightMargin: number, topPosition: number,
+  static AddTextAtRightCornerPage(
+  pdf: jsPDF,
+  text: string,
+  pageWidth: number,
+  leftMargin: number,
+  rightMargin: number,
+  topPosition: number,
+  fontSize: number,
+  textColor: string = '#000000'
+) {
+  const content = (text ?? '').normalize('NFC');
+
+  // Remember the current font so it can be restored after drawing
+  const prev = pdf.getFont();
+  const prevName = prev.fontName;
+  const prevStyle = prev.fontStyle;
+
+  // Switch to the Korean font only if the text contains Hangul,
+  // keeping the current style (normal/bold)
+  if (KoreanFontHelper.hasKorean(content) && KoreanFontHelper.initialize(pdf)) {
+    try {
+      pdf.setFont(KoreanFontHelper.getFontName(), prevStyle);
+    } catch {
+      pdf.setFont(KoreanFontHelper.getFontName(), 'normal');
+    }
+  }
+
+  pdf.setFontSize(fontSize);
+  pdf.setTextColor(textColor);
+
+  // Measure AFTER the font is set
+  let titleWidth = pdf.getStringUnitWidth(content) * pdf.getFontSize() / pdf.internal.scaleFactor;
+  titleWidth += 0.5;
+  const titleX = (pageWidth - titleWidth) - rightMargin;
+
+  pdf.text(content, titleX, topPosition);
+
+  // Restore the previous font
+  try {
+    pdf.setFont(prevName, prevStyle);
+  } catch {
+    pdf.setFont(prevName, 'normal');
+  }
+
+  // pdf.setLineDashPattern([0, 0], 0);
+  // pdf.setLineWidth(0.1);
+  // pdf.line(titleX, topPosition + 2, titleX + titleWidth, topPosition + 2);
+}
+
+  static AddTextAtRightCornerPage_b1(pdf: jsPDF, text: string, pageWidth: number, leftMargin: number, rightMargin: number, topPosition: number,
     fontSize: number, textColor: string = '#000000') {
     pdf.setFontSize(fontSize); // Title font size 
     pdf.setTextColor(textColor);
@@ -197,7 +316,42 @@ export class PDFUtility {
     // pdf.line(titleX, topPosition+2, titleX + titleWidth, topPosition+2); // Draw the line under the title
   }
 
-  static AddTextAtCenterPage(pdf: jsPDF, text: string, pageWidth: number, leftMargin: number, rightMargin: number,
+  static AddTextAtCenterPage(
+  pdf: jsPDF,
+  text: string,
+  pageWidth: number,
+  leftMargin: number,
+  rightMargin: number,
+  topPosition: number,
+  fontSize: number,
+  fontFamily: string = 'helvetica',
+  bold: boolean = false
+) {
+  const content = (text ?? '').normalize('NFC');
+  const fontStyle = bold ? 'bold' : 'normal';
+
+  // Switch to the Korean font if the text contains Hangul
+  let activeFont = fontFamily;
+  if (KoreanFontHelper.hasKorean(content) && KoreanFontHelper.initialize(pdf)) {
+    activeFont = KoreanFontHelper.getFontName();
+  }
+
+  try {
+    pdf.setFont(activeFont, fontStyle);
+  } catch (e) {
+    console.warn(`Font '${activeFont}' style '${fontStyle}' unavailable, using normal`, e);
+    pdf.setFont(activeFont, 'normal');
+  }
+  pdf.setFontSize(fontSize);
+
+  // Measure AFTER the font is set
+  const titleWidth = pdf.getStringUnitWidth(content) * pdf.getFontSize() / pdf.internal.scaleFactor;
+  const titleX = (pageWidth - titleWidth) / 2 + 1; // centered, +1 as in your original
+
+  pdf.text(content, titleX, topPosition);
+}
+
+  static AddTextAtCenterPage_b1(pdf: jsPDF, text: string, pageWidth: number, leftMargin: number, rightMargin: number,
     topPosition: number, fontSize: number, fontFamily: string = 'helvetica', bold: boolean = false) {
     pdf.setFont(fontFamily, bold ? "bold" : "normal");
     pdf.setFontSize(fontSize); // Title font size 
@@ -1653,7 +1807,7 @@ export class PDFUtility {
     // Render Korean part with Korean font
     if (parsedAddress.hasKorean && parsedAddress.koreanPart) {
       // Use Korean font for the entire Korean address
-        if (koreanAvailable) {
+      if (koreanAvailable) {
         // The font is already registered, just set it
         var koreanFontName = KoreanFontHelper.getFontName();
         pdf.setFont(koreanFontName);

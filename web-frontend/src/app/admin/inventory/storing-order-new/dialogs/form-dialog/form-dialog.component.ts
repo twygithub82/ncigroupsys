@@ -24,6 +24,7 @@ import { Utility } from 'app/utilities/utility';
 import { AutocompleteSelectionValidator } from 'app/utilities/validator';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { debounceTime, merge, startWith, tap } from 'rxjs';
+import { isJobNoMandatory } from 'environments/environment';
 
 export interface DialogData {
   action?: string;
@@ -84,6 +85,7 @@ export class FormDialogComponent {
   lastCargoControl: UntypedFormControl;
   today: Date = new Date();
   isMobile :boolean = false;
+  isJobNoMandatory: boolean = isJobNoMandatory;
   constructor(
     public dialogRef: MatDialogRef<FormDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
@@ -130,7 +132,7 @@ export class FormDialogComponent {
       tank_no: [{ value: this.storingOrderTank.tank_no, disabled: !this.canEdit() }, [Validators.required]],
       last_cargo: this.lastCargoControl,
       last_cargo_guid: [{ value: this.storingOrderTank.last_cargo_guid, disabled: !this.canEdit() }, [Validators.required]],
-      job_no: [{ value: this.storingOrderTank.job_no, disabled: !this.canEdit() }, [Validators.required]],
+      job_no: [{ value: this.storingOrderTank.job_no, disabled: !this.canEdit() }, isJobNoMandatory ? [Validators.required] : []],
       preinspect_job_no: [this.storingOrderTank.preinspect_job_no || this.storingOrderTank.job_no],
       liftoff_job_no: [this.storingOrderTank.liftoff_job_no || this.storingOrderTank.job_no],
       lifton_job_no: [this.storingOrderTank.lifton_job_no || this.storingOrderTank.job_no],

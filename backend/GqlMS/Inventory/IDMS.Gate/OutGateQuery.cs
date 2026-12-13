@@ -31,11 +31,26 @@ namespace IDMS.Gate.GqlTypes
             {
 
                 GqlUtils.IsAuthorize(config, httpContextAccessor);
-                query = context.out_gate.Where(i => i.delete_dt == null || i.delete_dt == 0)
-                                        .Where(i => i.tank != null && (i.tank.delete_dt == null || i.tank.delete_dt == 0))
-                .Include(s => s.tank)
-                .Include(s => s.tank.release_order_sot)
-                    .ThenInclude(r => r.release_order).AsSplitQuery();
+
+                //query = context.out_gate.Where(i => i.delete_dt == null || i.delete_dt == 0)
+                //                        .Where(i => i.tank != null && (i.tank.delete_dt == null || i.tank.delete_dt == 0))
+                //.Include(s => s.tank)
+                //.Include(s => s.tank.release_order_sot)
+                //    .ThenInclude(r => r.release_order).AsSplitQuery();
+
+
+                query = context.out_gate
+                        .AsNoTracking()                                   // 1. skip if you modify and save these entities
+                        .Where(i => (i.delete_dt == null || i.delete_dt == 0)
+                                 && i.tank != null
+                                 && (i.tank.delete_dt == null || i.tank.delete_dt == 0))
+                        .Include(s => s.tank)                             // 2. one Include chain instead of two
+                            .ThenInclude(t => t.release_order_sot
+                                .Where(r => r.delete_dt == null || r.delete_dt == 0))   // 3. filtered include
+                                .ThenInclude(r => r.release_order)
+                        .AsSplitQuery();                                  // 4. benchmark against AsSingleQuery()
+
+               // Console.WriteLine(query.ToQueryString());
 
                 int processed = 0;
                 foreach (var q in query)
@@ -51,7 +66,7 @@ namespace IDMS.Gate.GqlTypes
                     processed++;
                 }
 
-                _logger.LogInformation("QueryInGates and processed {Count} records", processed);
+                _logger.LogInformation("QueryOutGates and processed {Count} records", processed);
             }
             catch (Exception ex)
             {

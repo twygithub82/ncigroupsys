@@ -152,7 +152,7 @@ namespace IDMS.Booking.GqlTypes
 
                         newROSOT.sot_guid = roSOT.storing_order_tank.guid;
                         newROSOT.ro_guid = releaseOrder.guid;
-                        newROSOT.status_cv = ROStatus.PENDING;
+                        newROSOT.status_cv = SOTankStatus.WAITING; //ROStatus.PENDING;
                         newRoSotList.Add(newROSOT);
 
                         //Update the SOT detail
