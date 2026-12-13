@@ -42,9 +42,7 @@ export const reportPreviewWindowDimension = {
 export const refreshTokenWithin: number = 1200000;
 export const modulePackage: string = "customized"; // starter, growth, customized
 export const maxTankCount: number = 5;
-
 export const systemCurrencyCode: string = "USD";
-
 export const defaultDiscountThreshold: number = 25;
 export const isDirty: boolean = true;
 export const isJobNoMandatory: boolean = true;
