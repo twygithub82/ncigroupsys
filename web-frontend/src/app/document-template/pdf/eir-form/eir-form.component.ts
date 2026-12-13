@@ -29,6 +29,7 @@ import { OutGateSurveyDS } from 'app/data-sources/out-gate-survey';
 import * as domtoimage from 'dom-to-image-more';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import { ReleaseOrderSotDS } from 'app/data-sources/release-order-sot';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 export interface DialogData {
   type: string;
   gate_survey_guid: string;
@@ -209,8 +210,8 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
     TYPE: 'COMMON-FORM.TYPE',
     OUT_GATE: 'COMMON-FORM.OUT-GATE',
     RELEASE_REFERENCE: 'COMMON-FORM.RELEASE-REFERENCE',
-    GATE_OUT_DATE:'COMMON-FORM.GATE-OUT-DATE',
-    GATE_IN_DATE:'COMMON-FORM.GATE-IN-DATE',
+    GATE_OUT_DATE: 'COMMON-FORM.GATE-OUT-DATE',
+    GATE_IN_DATE: 'COMMON-FORM.GATE-IN-DATE',
   }
   @Output() publishedEir = new EventEmitter<any>();
   type?: string | null;
@@ -343,7 +344,7 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
 
   async ngOnInit() {
     this.eirTitle = this.type === "in" ? this.translatedLangText.IN_GATE : this.translatedLangText.OUT_GATE;
-    this.tankTakeInDateLabel=this.isInGate() ? this.translatedLangText.GATE_IN_DATE : this.translatedLangText.GATE_OUT_DATE;
+    this.tankTakeInDateLabel = this.isInGate() ? this.translatedLangText.GATE_IN_DATE : this.translatedLangText.GATE_OUT_DATE;
     // Await the data fetching
     const data = this.isInGate() ? await this.getInGateSurveyData() : await this.getOutGateSurveyData();
     if (data?.length > 0) {
@@ -361,7 +362,7 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
 
       this.cdr.detectChanges();
       this.StartGeneratingPDF();
-     
+
     }
   }
 
@@ -423,7 +424,7 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
 
     var body = await domtoimage.toJpeg(element, options);
     console.log(body);
-   
+
   }
 
   @ViewChild('pdfTable') pdfTable!: ElementRef; // Reference to the HTML content
@@ -524,6 +525,9 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
       `${this.translatedLangText.MAX_GROSS_WEIGHT}: ${this.getMaxGrossWeightDescription(this.eirDetails?.max_weight_cv)}`, `${this.translatedLangText.TANK_HEIGHT}: ${this.getTankHeightDescription(this.eirDetails?.height_cv)}`],
     ];
 
+
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     autoTable(pdf, {
       body: data,
       startY: startY, // Start table at the current startY value
@@ -545,6 +549,18 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
         fillColor: [255, 255, 255],
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+
+        // cell.text is the already-parsed array of lines
+        const text = Array.isArray(hook.cell.text)
+          ? hook.cell.text.join(' ')
+          : String(hook.cell.text ?? '');
+
+        if (KoreanFontHelper.hasKorean(text)) {
+          hook.cell.styles.font = KoreanFontHelper.getFontName(); // 'KoreanFont'
+        }
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();

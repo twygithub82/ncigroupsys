@@ -50,7 +50,9 @@
               "rgbcolor",
               "html2canvas",
               "xlsx-js-style",
-              "notosanskr-regular.js"
+               "notosanskr-regular.js",
+               "notosanskr-bold.js"
+             
             ],
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -73,7 +75,8 @@
               "./node_modules/moment/min/moment.min.js",
               "./node_modules/apexcharts/dist/apexcharts.min.js",
               "./node_modules/html2canvas/dist/html2canvas.min.js",
-              "src/assets/fonts/korea/notosanskr-regular.js"
+              "src/assets/fonts/korea/notosanskr-regular.js",
+              "src/assets/fonts/korea/notosanskr-bold.js"
             ]
           },
           "configurations": {

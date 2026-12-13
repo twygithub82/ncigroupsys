@@ -30,6 +30,7 @@ import {
 // import * as XLSX from 'xlsx';
 import * as XLSX from 'xlsx-js-style';
 import { Q } from "@angular/cdk/keycodes";
+import { KoreanFontHelper } from "./korean-font-helper";
 
 
 export class Utility {
@@ -915,7 +916,48 @@ export class Utility {
     PDFUtility.addReportTitle(pdf, title, pageWidth, leftMargin, rightMargin, topPosition, fontSize, underline);
   }
 
-  static AddTextAtLeftCornerPage(pdf: jsPDF, text: string, pageWidth: number, leftMargin: number,
+  static AddTextAtLeftCornerPage(
+  pdf: jsPDF,
+  text: string,
+  pageWidth: number,
+  leftMargin: number,
+  rightMargin: number,
+  topPosition: number,
+  fontSize: number,
+  bold: boolean = false
+) {
+  pdf.saveGraphicsState();
+
+  const content = (text ?? '').normalize('NFC');
+  const fontStyle = bold ? 'bold' : 'normal';
+
+  // Korean font if the text contains Hangul, otherwise helvetica as before
+  let activeFont = 'helvetica';
+  if (KoreanFontHelper.hasKorean(content) && KoreanFontHelper.initialize(pdf)) {
+    activeFont = KoreanFontHelper.getFontName();
+  }
+
+  pdf.setFontSize(fontSize);
+  try {
+    pdf.setFont(activeFont, fontStyle);
+  } catch (e) {
+    console.warn(`Font '${activeFont}' style '${fontStyle}' unavailable, using normal`, e);
+    pdf.setFont(activeFont, 'normal');
+  }
+
+  // Measure AFTER the font is set
+  const titleWidth = pdf.getStringUnitWidth(content) * pdf.getFontSize() / pdf.internal.scaleFactor;
+  const titleX = leftMargin + 1;
+
+  pdf.text(content, titleX, topPosition);
+
+  // Go back to helvetica so later code that doesn't set a font is unaffected
+  if (activeFont !== 'helvetica') {
+    pdf.setFont('helvetica', fontStyle);
+  }
+}
+
+  static AddTextAtLeftCornerPage_b1(pdf: jsPDF, text: string, pageWidth: number, leftMargin: number,
     rightMargin: number, topPosition: number, fontSize: number, bold: boolean = false) {
     pdf.saveGraphicsState();
     pdf.setFontSize(fontSize); // Title font size 
