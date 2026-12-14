@@ -107,31 +107,63 @@ namespace IDMS.FileManagement.Service
                     //            //    .FontSize(subTitleFontSize);
                     //        });
 
-                    page.Header().Component(new ReportHeaderComponent($"Tank Activity Report : {customerName}", _settings, webRootPath: _webRootPath, "Any Sub-Title here"));
-
+                    page.Header().Component(new ReportHeaderComponent($"TANK ACTIVITY REPORT : {customerName.ToUpper()}", _settings, webRootPath: _webRootPath, null));
 
 
                     // --- 2. Report Status/Detail Section ---
+                    //page.Content()
+                    //    .Column(column =>
+                    //    {
+                    //        column.Spacing(5);
+
+                    //        // Main Content (Table)
+                    //        column.Item().PaddingTop(_settings.ShowSubtitle ? 5 : 10).Component(new TankActivityTableComponent(_data, _settings));
+                    //    });
+
+                    // --- 2. Report Content: one section per Tank Status ---
                     page.Content()
                         .Column(column =>
                         {
                             column.Spacing(5);
 
-                            //// Report Title
-                            //column.Item()
-                            //    .AlignCenter().AlignMiddle()
-                            //    .Text($"Tank Activity Report : {customerName}")
-                            //    .FontSize(reportTitleFontSize);
+                            var allRows = _data ?? new List<daily_tank_activity_result>();
 
-                            //// --- Subtitle (e.g., Customer Name) ---
-                            //column.Item()
-                            //    .PaddingTop(10)
-                            //    .AlignLeft() // optional; default alignment
-                            //    .Text($"Tank Status: {_data.FirstOrDefault().Yard}") // dynamic value
-                            //    .FontSize(subTitleFontSize);
+                            // A row counts as "Released" once it has a release date.
+                            // (If you'd rather use the status code: r.status == "RELEASED")
+                            var sections = new List<(string Status, List<daily_tank_activity_result> Rows)>
+                            {
+                                //("In Yard",  allRows.Where(r => r.release_date == null).ToList()),
+                                //("Released", allRows.Where(r => r.release_date != null).ToList())
 
-                            // Main Content (Table)
-                            column.Item().PaddingTop(_settings.ShowSubtitle ? 5 : 10).Component(new TankActivityTableComponent(_data, _settings));
+                                ("In Yard",  allRows.Where(r => r.status != "RELEASED").ToList()),
+                                ("Released", allRows.Where(r => r.status == "RELEASED").ToList())
+                            };
+
+                            var firstSection = true;
+
+                            foreach (var section in sections)
+                            {
+                                if (section.Rows.Count == 0)
+                                    continue; // no Released rows => no Released table
+
+                                // --- Tank Status label (kept with its table) ---
+                                column.Item()
+                                    .PaddingTop(firstSection ? (_settings.ShowSubtitle ? 5 : 10) : 15)
+                                    .EnsureSpace(60) // start a new page instead of leaving the label alone at the bottom
+                                    .Text($"Tank Status: {section.Status}")
+                                    .FontSize(subTitleFontSize);
+
+                                // --- Table for this status ---
+                                column.Item().Component(new TankActivityTableComponent(section.Rows, _settings));
+
+                                firstSection = false;
+                            }
+
+                            if (firstSection) // nothing was rendered
+                            {
+                                column.Item().PaddingTop(10).AlignCenter()
+                                    .Text("No records found.").FontSize(subTitleFontSize);
+                            }
                         });
 
                     // --- 4. Footer Section (Legend and Page Number) ---
@@ -149,7 +181,8 @@ namespace IDMS.FileManagement.Service
                                 row.RelativeItem().AlignLeft().Text(text =>
                                 {
                                     text.DefaultTextStyle(TextStyle.Default.FontSize(footerFontSize));
-                                    text.Span("SO: SO Generated / IG: In Gate / IS: In Survey / SE: Steam / RE: Residue / C: Cleaning / R|I: Repair / S: Storage / RO: RO Generated / OG: Out Gate / OS: Out Survey / RL: Released");
+                                    //text.Span("SO: SO Generated / SE: Steam / RE: Residue / C: Cleaning / R|I: Repair / S: Storage / RO: RO Generated / OG: Out Gate / OS: Out Survey / RL: Released");
+                                    text.Span("SE: Steam / C: Cleaning / R: Repair / S: Storage / RL: Released");
                                 });
 
                                 // --- RIGHT: Page Number ---
@@ -193,8 +226,8 @@ namespace IDMS.FileManagement.Service
                     columns.RelativeColumn(0.8f); // In Date
                     columns.RelativeColumn(1.1f); // TakeIn-Ref
                     columns.RelativeColumn(0.6f); // Capacity
-                    columns.RelativeColumn(0.7f); // Tare Weight
-                    columns.RelativeColumn(1.5f); // Last Cargo
+                    columns.RelativeColumn(0.5f); // Tare Weight
+                    columns.RelativeColumn(1.7f); // Last Cargo
                     columns.RelativeColumn(0.8f); // Clean Date
                     columns.RelativeColumn(0.55f); // Owner
                     columns.RelativeColumn(1.2f); // Last Test
@@ -254,9 +287,9 @@ namespace IDMS.FileManagement.Service
                     header.Cell().Element(HeaderCellStyle).Text("S/N").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Tank No").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("In Date").Style(header2Style).AlignCenter();
-                    header.Cell().Element(HeaderCellStyle).Text("TakeIn-Ref").Style(header2Style).AlignCenter();
+                    header.Cell().Element(HeaderCellStyle).Text("Reference").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Capacity").Style(header2Style).AlignCenter();
-                    header.Cell().Element(HeaderCellStyle).Text("Tare Weight").Style(header2Style).AlignCenter();
+                    header.Cell().Element(HeaderCellStyle).Text("Tare").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Last Cargo").Style(header2Style).AlignCenter();
 
                     // Maintenance Details
@@ -265,15 +298,15 @@ namespace IDMS.FileManagement.Service
                     header.Cell().Element(HeaderCellStyle).Text("Last Test").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Next Test").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Estimate No").Style(header2Style).AlignCenter();
-                    header.Cell().Element(HeaderCellStyle).Text("Estimate Date").Style(header2Style).AlignCenter();
-                    header.Cell().Element(HeaderCellStyle).Text("Approval Ref").Style(header2Style).AlignCenter();
+                    header.Cell().Element(HeaderCellStyle).Text("Date").Style(header2Style).AlignCenter();
+                    header.Cell().Element(HeaderCellStyle).Text("Approval").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("AV Date").Style(header2Style).AlignCenter();
-                    header.Cell().Element(HeaderCellStyle).Text("Clean Cert Date").Style(header2Style).AlignCenter();
+                    header.Cell().Element(HeaderCellStyle).Text("Clean Cert").Style(header2Style).AlignCenter();
 
                     // Release Details
                     header.Cell().Element(HeaderCellStyle).Text("Release Booking").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Release Date").Style(header2Style).AlignCenter();
-                    header.Cell().Element(HeaderCellStyle).Text("Release Ref").Style(header2Style).AlignCenter();
+                    header.Cell().Element(HeaderCellStyle).Text("Reference").Style(header2Style).AlignCenter();
                     header.Cell().Element(HeaderCellStyle).Text("Status").Style(header2Style).AlignCenter();
 
                     // Remaining Single Columns

@@ -9,6 +9,8 @@ namespace IDMS.FileManagement.Interface.Model
         public string CompanyName { get; set; } = string.Empty;
         public string CompanyRegistration { get; set; } = string.Empty;
         public string CompanyAddress { get; set; } = string.Empty;
+        public string CompanyAddress1 { get; set; } = string.Empty;
+        public string CompanyAddress2 { get; set; } = string.Empty;
         public string CompanyContact { get; set; } = string.Empty;
         public string LogoPath { get; set; } = string.Empty;
         public int HeaderNameFontSize { get; set; } = 9;
@@ -50,6 +52,10 @@ namespace IDMS.FileManagement.Interface.Model
                         col.Item().Text(_settings.CompanyName).FontSize(_settings.HeaderNameFontSize);
                         col.Item().Text(_settings.CompanyRegistration).FontSize(_settings.HeaderNameFontSize);
                         col.Item().Text(_settings.CompanyAddress).FontSize(_settings.HeaderNameFontSize);
+                        if(!string.IsNullOrEmpty(_settings.CompanyAddress1))
+                            col.Item().Text(_settings.CompanyAddress1).FontSize(_settings.HeaderNameFontSize);
+                        if(!string.IsNullOrEmpty(_settings.CompanyAddress2))
+                            col.Item().Text(_settings.CompanyAddress2).FontSize(_settings.HeaderNameFontSize);
                         col.Item().Text(_settings.CompanyContact).FontSize(_settings.HeaderNameFontSize);
                     });
 
@@ -60,6 +66,7 @@ namespace IDMS.FileManagement.Interface.Model
                         row.ConstantItem(155)
                             .AlignRight()
                             .AlignMiddle()
+                            .AlignBottom()
                             .Image(fullPath)
                             .FitWidth();
                     }
