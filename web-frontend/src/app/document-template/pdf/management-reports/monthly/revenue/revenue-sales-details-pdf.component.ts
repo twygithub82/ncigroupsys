@@ -48,6 +48,7 @@ import {
   NgApexchartsModule,
 } from 'ng-apexcharts';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 
 export interface DialogData {
@@ -997,6 +998,8 @@ export class RevenueMonthlySalesReportDetailsPdfComponent extends UnsubscribeOnD
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+       const koreanReady = KoreanFontHelper.initialize(pdf);
+
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -1017,6 +1020,9 @@ export class RevenueMonthlySalesReportDetailsPdfComponent extends UnsubscribeOnD
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+          
+        if (koreanReady)KoreanFontHelper.SetCellContentFont(data);
+      
         let totalRowIndex = data.table.body.length - 2; // Ensure the correct last row index
         let colSpan = 3;
         let averageRowIndex = data.table.body.length - 1; // Ensure the correct last row index
@@ -1093,6 +1099,7 @@ export class RevenueMonthlySalesReportDetailsPdfComponent extends UnsubscribeOnD
         //   data.cell.colSpan = 0; // Hide these columns
         // }
       },
+      
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
 

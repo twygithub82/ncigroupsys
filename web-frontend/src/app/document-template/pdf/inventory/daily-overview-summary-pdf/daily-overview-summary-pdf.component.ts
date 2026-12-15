@@ -44,6 +44,7 @@ import {
   NgApexchartsModule
 } from 'ng-apexcharts';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export type ChartOptions = {
   animations?: any;
@@ -856,6 +857,7 @@ export class DailyOverviewSummaryPdfComponent extends UnsubscribeOnDestroyAdapte
     pdf.setTextColor(0, 0, 0); // Black text
     const invDate = `${this.translatedLangText.INVENTORY_DATE}:${this.date}`; // Replace with your actual cutoff date
     Utility.AddTextAtCenterPage(pdf, invDate, pageWidth, leftMargin, rightMargin, lastTableFinalY, 9);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       head: headers,
@@ -874,6 +876,10 @@ export class DailyOverviewSummaryPdfComponent extends UnsubscribeOnDestroyAdapte
         fillColor: [255, 255, 255],
         halign: 'center', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -991,7 +997,7 @@ export class DailyOverviewSummaryPdfComponent extends UnsubscribeOnDestroyAdapte
       //categories;
 
       this.barChartOptions.yaxis = {
-       // max: maxYAxisValue,
+        // max: maxYAxisValue,
         min: 0,
         title: {
           text: `${this.translatedLangText.NO_OF_TANKS}`,
@@ -1082,7 +1088,7 @@ export class DailyOverviewSummaryPdfComponent extends UnsubscribeOnDestroyAdapte
           blur: 3,
           opacity: 1,
         }
-        
+
       },
       stroke: {
         width: 7,

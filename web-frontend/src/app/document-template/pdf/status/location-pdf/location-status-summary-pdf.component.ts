@@ -28,6 +28,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export interface DialogData {
   report_summary_status: report_status[],
@@ -937,6 +938,8 @@ export class LocationStatusSummaryPdfComponent extends UnsubscribeOnDestroyAdapt
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
 
     var lMargin = leftMargin + (bufferTabletWidth/2);
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+    
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -958,6 +961,7 @@ export class LocationStatusSummaryPdfComponent extends UnsubscribeOnDestroyAdapt
         valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+        if (!koreanReady) KoreanFontHelper.SetCellContentFont(data);
         let lastRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         if (data.row.index === lastRowIndex) {
           data.cell.styles.fillColor = [221, 221, 221]; // Light gray background
@@ -974,6 +978,7 @@ export class LocationStatusSummaryPdfComponent extends UnsubscribeOnDestroyAdapt
           data.cell.colSpan = 0; // Hide these columns
         }
       },
+      
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 

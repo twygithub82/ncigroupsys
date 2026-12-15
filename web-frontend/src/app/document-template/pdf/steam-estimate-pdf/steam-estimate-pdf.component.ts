@@ -28,6 +28,7 @@ import { PDFUtility } from 'app/utilities/pdf-utility';
 import { ESTIMATE_APPROVED_STATUS, Utility } from 'app/utilities/utility';
 import autoTable, { RowInput, Styles } from 'jspdf-autotable';
 import { text } from 'd3';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -227,7 +228,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
   isAutoApproveSteam: boolean = false;
   isEstimateApproved: boolean = false;
   flashPoint: string = '';
-  
+
   constructor(
     public dialogRef: MatDialogRef<SteamEstimatePdfComponent>,
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
@@ -264,10 +265,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
       Promise.resolve(null)
     ]);
     if (data?.length > 0) {
-       data[0].steaming_part= data[0].steaming_part
+      data[0].steaming_part = data[0].steaming_part
         .filter((x: any) => !x.delete_dt)
-        .sort((a:any, b:any) => (a.create_dt ?? 0) - (b.create_dt ?? 0));
-      
+        .sort((a: any, b: any) => (a.create_dt ?? 0) - (b.create_dt ?? 0));
+
       // data[0].steaming_part = data[0].steaming_part.filter((data: any) => !data.delete_dt);
       this.steamItem = data[0];
       this.isNoAction = (this.steamItem.status_cv === 'NO_ACTION');
@@ -654,6 +655,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
         { content: `${this.displayDate(item?.create_dt)}` }
       ]
     ];
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       body: data,
@@ -680,6 +682,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
 
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -775,6 +781,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
     });
 
 
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       head: headers,
@@ -802,6 +809,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
         5: { cellWidth: 24, halign: 'right', valign: 'middle' },
         6: { cellWidth: 24, halign: 'right', valign: 'middle' },
         7: { cellWidth: 10, halign: 'center', valign: 'middle' },
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
@@ -873,6 +884,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
             data.cell.y + data.cell.height
           );
         }
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
 
@@ -978,6 +993,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
         { content: `${this.displayDate(item?.create_dt)}` }
       ]
     ];
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       body: data,
@@ -1005,6 +1021,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
         valign: 'middle', // Vertically align content
 
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -1028,7 +1048,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
       this.createSteamEstimateDetail_steam_r1(pdf, startY, leftMargin, rightMargin, pageWidth);
     }
     else {
-      this.createSteamEstimateDetail_repair_r2(pdf, startY, leftMargin, rightMargin, pageWidth,pageHeight);
+      this.createSteamEstimateDetail_repair_r2(pdf, startY, leftMargin, rightMargin, pageWidth, pageHeight);
       const pageCount = pdf.getNumberOfPages();
       if (pageCount > 1) {
         for (let i = 2; i <= pageCount; i++) {
@@ -1195,6 +1215,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
       // 5: { halign: 'center', valign: 'middle'},
     };
 
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     var tableWidth = pageWidth - rightMargin - leftMargin;
     autoTable(pdf, {
@@ -1230,6 +1251,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
             data.cell.y - 2
           );
         }
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
@@ -1328,6 +1353,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
 
         }
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
 
         startY = data.cursor.y;
@@ -1338,7 +1367,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
   }
 
 
-  createSteamEstimateDetail_repair_r2(pdf: jsPDF, startY: number, leftMargin: number, rightMargin: number, pageWidth: number ,pageHeight: number) {
+  createSteamEstimateDetail_repair_r2(pdf: jsPDF, startY: number, leftMargin: number, rightMargin: number, pageWidth: number, pageHeight: number) {
     var rightPadding_cost = 4;
     const fontSz = 8;
     const vAlign = "bottom";
@@ -1406,14 +1435,13 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
         estTotalLbr += Number(labour);
         estTotalCost += Number(totalCost);
       }
-      else
-      {
-        qty=0;
+      else {
+        qty = 0;
       }
-      
+
       //item.approve_cost = item.approve_part?item.cost:0;
       var app = ((item.approve_part === null) || item.approve_part) ? "O" : "X";
-      if(qty===0 && !isNoAct) return;
+      if (qty === 0 && !isNoAct) return;
       repData.push([
         indx++, item.description,
         `${qty}`,
@@ -1440,6 +1468,9 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
 
     var top = startY
     var tableWidth = pageWidth - rightMargin - leftMargin;
+
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     autoTable(pdf, {
       head: headers,
       body: repData,
@@ -1482,17 +1513,21 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
 
           // const textWidth = doc.getTextWidth(data.cell.text[0] || '');
           const textWidth = doc.getTextWidth(data.cell.text[0])
-          const lineY = textPos.y ;
+          const lineY = textPos.y;
           doc.setDrawColor(0, 0, 0);
           doc.setLineWidth(0.2);
 
           doc.line(
-            textPos.x-textWidth,
+            textPos.x - textWidth,
             lineY,
-            textPos.x ,
+            textPos.x,
             lineY
           );
         }
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
@@ -1511,13 +1546,12 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
     };
 
     var yPos = startY + 5;
-    var buffer =15;
-    var  bal = pageHeight-yPos-buffer;
-    if(bal<0)
-    {
-       pdf.addPage();
-        startY =  defTop;
-      }
+    var buffer = 15;
+    var bal = pageHeight - yPos - buffer;
+    if (bal < 0) {
+      pdf.addPage();
+      startY = defTop;
+    }
 
     pdf.setLineWidth(0.1);
     // Set dashed line pattern
@@ -1530,13 +1564,12 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
     var sysCurrencyCode = Utility.GetSystemCurrencyCode();
     var totalSGD = `${this.translatedLangText.TOTAL} (${sysCurrencyCode}):`;
     // var totalCostValue=`${this.parse2Decimal(this.totalCost)}`;
-    if(this.isNoAction) 
-      {
-        this.approvedCost=0;
-        estTotalLbr=0;
-        estTotalCost=0;
+    if (this.isNoAction) {
+      this.approvedCost = 0;
+      estTotalLbr = 0;
+      estTotalCost = 0;
 
-      }
+    }
     var AppCostValue = (this.approvedCost === 0 ? '' : `${this.parse2Decimal(this.approvedCost)}`);
     //var amtWords = Utility.convertToWords(this.totalCost!);
     var amtWords = (ESTIMATE_APPROVED_STATUS.includes(this.steamItem.status_cv)) ? Utility.convertToWords(this.approvedCost!) : Utility.convertToWords(this.totalCost!);
@@ -1629,6 +1662,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
 
         }
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
 
         startY = data.cursor.y;
@@ -1704,19 +1741,18 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
       // if (!item.approve_part) return;
       var qty = "-";
       // var cost = this.steamItem.rate;
-      var cost = isFlat? this.steamItem.total_cost: this.packageLabourCost;
+      var cost = isFlat ? this.steamItem.total_cost : this.packageLabourCost;
       var labour = this.isEstimateApproved ? this.steamItem.total_hour : this.steamItem.est_hour;
       // var totalCost = isFlat ? cost : (item.approve_part ? (labour * cost) : '-');
       var totalCost = this.steamItem.total_cost
 
-      
+
       if (item.approve_part) {
         //estTotalLbr+=Number(labour);
         estTotalCost += Number(totalCost);
       }
-      else
-      {
-        labour=0;
+      else {
+        labour = 0;
       }
       //item.approve_cost = item.approve_part?item.cost:0;
       var app = ((item.approve_part === null) || item.approve_part) ? "O" : "X";
@@ -1757,6 +1793,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
       // 5: { halign: 'center', valign: 'middle'},
     };
 
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
 
     autoTable(pdf, {
@@ -1793,13 +1830,17 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
           );
         }
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
       }
     });
 
     var yPos = startY + 5;
-    
+
     pdf.setLineWidth(0.1);
     // Set dashed line pattern
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
@@ -1876,6 +1917,7 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
 
       ]);
     }
+
     autoTable(pdf, {
       body: estData,
       startY: startY, // Start table at the current startY value
@@ -1903,6 +1945,10 @@ export class SteamEstimatePdfComponent extends UnsubscribeOnDestroyAdapter imple
 
 
         }
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
 

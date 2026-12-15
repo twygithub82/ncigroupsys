@@ -952,12 +952,9 @@ export class YardSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impleme
         valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
-          const text = Array.isArray(data.cell.text)
-          ? data.cell.text.join(' ')
-          : String(data.cell.text ?? '');
-      if (KoreanFontHelper.hasKorean(text)) {
-          data.cell.styles.font = KoreanFontHelper.getFontName(); // 'KoreanFont'
-        }
+          
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
         let lastRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         if (data.row.index === lastRowIndex) {
           data.cell.styles.fillColor = [221, 221, 221]; // Light gray background

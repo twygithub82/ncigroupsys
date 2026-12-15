@@ -27,6 +27,7 @@ import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import autoTable, { RowInput, Styles } from 'jspdf-autotable';
 import { BusinessLogicUtil } from 'app/utilities/businesslogic-util';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -857,7 +858,7 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
         { content: '' }
       ],
     ];
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: data,
       startY: startY, // Start table at the current startY value
@@ -883,6 +884,10 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
 
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -1109,7 +1114,7 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
         rep.approve_qty, rep.approve_hour, this.parse2Decimal(rep.approve_cost), isOwner
       ])
     });
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: repData,
@@ -1139,6 +1144,10 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
         8: { cellWidth: 16, halign: 'center', valign: 'middle' },
         9: { cellWidth: 16, halign: 'center', valign: 'middle' },
         10: { cellWidth: 16, halign: 'center', valign: 'middle' },
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
@@ -1385,7 +1394,7 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
 
     var offhireCodeHeight = 49;
     var lastTableFinalY = posY;
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: data,
       startY: startY, // Start table at the current startY value
@@ -1413,6 +1422,10 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
         valign: 'middle', // Vertically align content
         // lineWidth:0.1,
         // lineColor: [lColor, lColor, lColor], 
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       //  didDrawCell: function (data) {
       //   const doc = data.doc;
@@ -1769,7 +1782,7 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
         rep.approve_qty, rep.approve_hour, rep.approve_part === true ? this.parse2Decimal(rep.approve_cost) : 0
       ])
     });
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: repData,
@@ -1830,6 +1843,10 @@ export class RepairEstimatePdfComponent extends UnsubscribeOnDestroyAdapter impl
             data.cell.y + data.cell.height
           );
         }
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
 

@@ -30,6 +30,7 @@ import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { ModulePackageService } from 'app/services/module-package.service';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -896,8 +897,8 @@ export class PendingSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impl
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
-    
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
+
 
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
@@ -950,9 +951,9 @@ export class PendingSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impl
     //pdf.text(cutoffDate, pageWidth - rightMargin, lastTableFinalY + 10, { align: "right" });
     // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 4, lastTableFinalY + 10, 8);
 
-    startY= await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
-       rightMargin, this.translate, reportTitle, cutoffDate);
-    startY +=  PDFUtility.GapBetweenSubTitleAndTable_Portrait();
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, reportTitle, cutoffDate);
+    startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
 
     for (let n = 0; n < this.repBillingCustomers.length; n++) {
 
@@ -981,12 +982,12 @@ export class PendingSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impl
         this.DisplayPreinspectionNo(cust) || "",
         this.DisplayLOLONo(cust) || "",
         this.DisplayStorageNo(cust) || ""
-        
+
       ];
 
-       if (!this.modulePackageService.isStarterPackage()) {
+      if (!this.modulePackageService.isStarterPackage()) {
         row.push(this.DisplaySteamNo(cust) || "");
-       }
+      }
       row.push(this.DisplayCleanNo(cust) || "");
       if (!this.modulePackageService.isStarterPackage()) {
         row.push(
@@ -1001,14 +1002,15 @@ export class PendingSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impl
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
       body: data,
       // startY: startY, // Start table at the current startY value
-      margin: { left: leftMargin, right: rightMargin ,top:startY},
+      margin: { left: leftMargin, right: rightMargin, top: startY },
       theme: 'grid',
-      tableWidth:contentWidth,
+      tableWidth: contentWidth,
       styles: {
         fontSize: fontSz_body,
         minCellHeight: minHeightHeaderCol
@@ -1021,18 +1023,22 @@ export class PendingSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impl
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 
-        
+
         // Capture the final Y position of the table
         lastTableFinalY = data.cursor.y;
         var pg = pagePositions.find(p => p.page == pageCount);
-        if (!pg){
+        if (!pg) {
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
-             PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-             PDFUtility.addReportSubTitle_Portrait(pdf, cutoffDate, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportSubTitle_Portrait(pdf, cutoffDate, pageWidth, leftMargin, rightMargin);
             // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin+45);
             //  Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 4, 48, 8);
           }
@@ -1040,8 +1046,8 @@ export class PendingSummaryPdfComponent extends UnsubscribeOnDestroyAdapter impl
       },
     });
 
-    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
 
     // const totalPages = pdf.getNumberOfPages();
 

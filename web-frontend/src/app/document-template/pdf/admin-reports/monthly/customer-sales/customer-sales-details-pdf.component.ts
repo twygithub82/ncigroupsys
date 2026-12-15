@@ -31,6 +31,7 @@ import { autoTable, Styles } from 'jspdf-autotable';
 import { ModulePackageService } from 'app/services/module-package.service';
 import { BusinessLogicUtil } from 'app/utilities/businesslogic-util';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -829,6 +830,7 @@ export class CustomerMonthlySalesReportDetailsPdfComponent extends UnsubscribeOn
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+       const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -850,6 +852,9 @@ export class CustomerMonthlySalesReportDetailsPdfComponent extends UnsubscribeOn
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+        
+        if (koreanReady)KoreanFontHelper.SetCellContentFont(data);
+      
         let totalRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         let colSpan=2;
         //let averageRowIndex= data.table.body.length - 1; // Ensure the correct last row index

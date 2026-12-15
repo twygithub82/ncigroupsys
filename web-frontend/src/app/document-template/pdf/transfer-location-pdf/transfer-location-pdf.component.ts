@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS, StoringOrderTankItem } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -586,7 +587,7 @@ export class TransferLocationPdfComponent extends UnsubscribeOnDestroyAdapter im
       ]
     ];
 
-      const headers = [[
+    const headers = [[
       this.translatedLangText.S_N,
       this.translatedLangText.TANK_NO,
       this.translatedLangText.EIR_NO,
@@ -596,11 +597,11 @@ export class TransferLocationPdfComponent extends UnsubscribeOnDestroyAdapter im
       this.translatedLangText.TO_YARD,
       this.translatedLangText.IN_DATE,
       this.translatedLangText.OUT_DATE,
-      
+
     ]];
 
-  
-    
+
+
     // Define headStyles with valid fontStyle
     const headStyles: Partial<Styles> = {
       fillColor: [211, 211, 211], // Background color
@@ -705,6 +706,7 @@ export class TransferLocationPdfComponent extends UnsubscribeOnDestroyAdapter im
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+        const koreanReady = KoreanFontHelper.initialize(pdf);
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
@@ -724,6 +726,10 @@ export class TransferLocationPdfComponent extends UnsubscribeOnDestroyAdapter im
             fillColor: [255, 255, 255],
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
@@ -897,6 +903,8 @@ export class TransferLocationPdfComponent extends UnsubscribeOnDestroyAdapter im
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+            const koreanReady = KoreanFontHelper.initialize(pdf);
+        
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
@@ -915,6 +923,10 @@ export class TransferLocationPdfComponent extends UnsubscribeOnDestroyAdapter im
             fillColor: [255, 255, 255],
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();

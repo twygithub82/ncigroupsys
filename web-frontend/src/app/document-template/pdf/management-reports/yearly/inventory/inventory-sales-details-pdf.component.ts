@@ -51,6 +51,7 @@ import {
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export interface DialogData {
   repData: ManagementReportYearlyInventory,
@@ -975,6 +976,8 @@ export class InventoryYearlySalesReportDetailsPdfComponent extends UnsubscribeOn
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+           const koreanReady = KoreanFontHelper.initialize(pdf);
+    
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -995,6 +998,9 @@ export class InventoryYearlySalesReportDetailsPdfComponent extends UnsubscribeOn
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+          
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
         let totalRowIndex = data.table.body.length - 2; // Ensure the correct last row index
         let colSpan = 2;
         let averageRowIndex = data.table.body.length - 1; // Ensure the correct last row index

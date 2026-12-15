@@ -27,6 +27,7 @@ import { SteamDS } from 'app/data-sources/steam';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import autoTable, { RowInput, Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -694,7 +695,7 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         { content: `` }
       ]
     ];
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: data,
       startY: startY, // Start table at the current startY value
@@ -720,6 +721,10 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
 
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -787,7 +792,7 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
     });
 
 
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: repData,
@@ -809,6 +814,10 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         0: { cellWidth: 10, halign: 'center', valign: 'middle' },
         1: { cellWidth: 152, halign: 'left', valign: 'middle' },
         2: { cellWidth: 30, halign: 'center', valign: 'middle' },
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
@@ -859,6 +868,10 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
             data.cell.y + data.cell.height
           );
         }
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
 
@@ -945,9 +958,9 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
     let startY = 0; // Start table 20mm below the customer name
     var item = this.cleaningItem;
 
-     startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
-       this.translate, this.pdfTitle, '');
-       startY +=  6;
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, this.pdfTitle, '');
+    startY += 6;
     // startY+=(PDFUtility.GapBetweenSubTitleAndTable_Portrait()*2) - PDFUtility.GapBetweenLeftTitleAndTable();
 
     // await PDFUtility.addHeaderWithCompanyLogo_Portriat_r1(pdf, pageWidth, topMargin - 5, bottomMargin, leftMargin, rightMargin, this.translate, item.customer_company);
@@ -956,7 +969,7 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
     // PDFUtility.addReportTitle(pdf, this.pdfTitle, pageWidth, leftMargin, rightMargin, startY, 12, false, 1
     //   , '#000000', false);
     // startY += 8;
-   
+
     var data: any[][] = [
       [
         { content: `${this.translatedLangText.TANK_NO}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
@@ -981,12 +994,12 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
       //   { content: `${item?.storing_order_tank?.tariff_cleaning?.cargo}`,colSpan: 3 }
       // ]
     ];
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: data,
       //startY: startY, // Start table at the current startY value
       theme: 'grid',
-      margin: { left: leftMargin , top:startY },
+      margin: { left: leftMargin, top: startY },
       styles: {
         cellPadding: { left: 1, right: 1, top: 1, bottom: 1 },
         fontSize: fontSz,
@@ -1008,6 +1021,10 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         valign: 'middle', // Vertically align content
 
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -1017,7 +1034,7 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         if (!pg) {
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
-            Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin+45);
+            Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
           }
         }
       },
@@ -1075,9 +1092,11 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         {
           content: this.translatedLangText.COST,
 
-          styles: { fontSize: fontSz, halign: 'center', valign: vAlign, fillColor: 255, lineWidth: 0.0, cellPadding: {
-            top:2,bottom:2,right:2,left:7
-          } }
+          styles: {
+            fontSize: fontSz, halign: 'center', valign: vAlign, fillColor: 255, lineWidth: 0.0, cellPadding: {
+              top: 2, bottom: 2, right: 2, left: 7
+            }
+          }
         },
 
       ]
@@ -1100,19 +1119,19 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
       this.totalCost += (item?.cleaning_cost + item?.buffer_cost);
     });
 
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       head: headers,
       body: repData,
-       startY: startY, // Start table at the current startY value
+      startY: startY, // Start table at the current startY value
       styles: {
         cellPadding: { left: 2, right: 2, top: 1, bottom: 1 }, // Reduce padding
         lineWidth: 0, // remove all borders initially
         fontSize: fontSz
       },
       theme: 'grid',
-      margin: { left: leftMargin},
+      margin: { left: leftMargin },
       headStyles: {
         fillColor: 220,
         textColor: 0,
@@ -1123,6 +1142,10 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         0: { cellWidth: 11, halign: 'center', valign: 'middle' },
         1: { cellWidth: 143, halign: 'left', valign: 'middle' },
         2: { halign: 'right', valign: 'middle' },
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
@@ -1189,6 +1212,10 @@ export class CleaningEstimatePdfComponent extends UnsubscribeOnDestroyAdapter im
         1: { cellWidth: 143, halign: 'left', valign: 'middle' },
         2: { halign: 'center', valign: 'middle' },
 
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
 

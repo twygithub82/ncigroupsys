@@ -45,6 +45,7 @@ import {
 } from "ng-apexcharts";
 import { overflow } from 'html2canvas/dist/types/css/property-descriptors/overflow';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export interface DialogData {
   repData: SteamPerformance[],
@@ -882,7 +883,7 @@ export class SteamPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAdap
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Landscape();
-    let fontSz_body= PDFUtility.ContentFontSize_Landscape()
+    let fontSz_body = PDFUtility.ContentFontSize_Landscape()
 
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
@@ -967,7 +968,7 @@ export class SteamPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAdap
     // Replace with your actual cutoff date
     const cutoffDate = PDFUtility.FormatColon(this.translatedLangText.STEAMING_PERIOD, this.date);
     let startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
-       this.translate, reportTitle, cutoffDate);
+      this.translate, reportTitle, cutoffDate);
     startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
     // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin, lastTableFinalY + 8, PDFUtility.RightSubTitleFontSize());
     // Utility.AddTextAtCenterPage(pdf,cutoffDate,pageWidth,leftMargin,rightMargin+6,lastTableFinalY+8,8)
@@ -1009,6 +1010,7 @@ export class SteamPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAdap
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -1029,6 +1031,10 @@ export class SteamPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAdap
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -1039,8 +1045,8 @@ export class SteamPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAdap
         if (!pg) {
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
-             PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-             PDFUtility.addReportSubTitle_Landscape(pdf, cutoffDate, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportSubTitle_Landscape(pdf, cutoffDate, pageWidth, leftMargin, rightMargin);
             // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
             //Utility.AddTextAtCenterPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 5, lastTableFinalY + 6, 9);
             // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin, 48, PDFUtility.RightSubTitleFontSize());
@@ -1051,7 +1057,7 @@ export class SteamPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAdap
     });
 
 
-    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,rightMargin,  this.translate, pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate, pagePositions);
 
     // const totalPages = pdf.getNumberOfPages();
 

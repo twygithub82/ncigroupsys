@@ -231,4 +231,15 @@ static dataHasKorean(data: any[][]): boolean {
     const matches = text.match(cleanRegex);
     return matches ? matches.join('') : text;
   }
+
+  static SetCellContentFont(hook:any)
+  {
+   const text = Array.isArray(hook.cell.text)
+          ? hook.cell.text.join(' ')
+          : String(hook.cell.text ?? '');
+
+        if (this.hasKorean(text)) {
+          hook.cell.styles.font = this.getFontName(); // 'KoreanFont'
+        }
+  }
 }

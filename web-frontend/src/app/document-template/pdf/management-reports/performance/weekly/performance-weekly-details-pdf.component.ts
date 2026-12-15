@@ -49,6 +49,7 @@ import {
 } from 'ng-apexcharts';
 import { WeeklyPerformmanceItem } from 'app/data-sources/reports-management';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export interface DialogData {
   repData: WeeklyPerformmanceItem[],
@@ -737,9 +738,9 @@ export class WeeklyPerformanceReportDetailsPdfComponent extends UnsubscribeOnDes
     // const repGeneratedDate = PDFUtility.FormatColon(this.translatedLangText.MONTH, this.date); // Replace with your actual cutoff date
     //Utility.AddTextAtCenterPage(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin + 5, startY - 2, PDFUtility.RightSubTitleFontSize());
     // Utility.AddTextAtRightCornerPage(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin, startY - 2, PDFUtility.RightSubTitleFontSize());
-    const repGeneratedDate = this.date||"-";
+    const repGeneratedDate = this.date || "-";
     startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
-      rightMargin, this.translate, reportTitle, repGeneratedDate,1);
+      rightMargin, this.translate, reportTitle, repGeneratedDate, 1);
     startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
 
     if (this.customer) {
@@ -798,6 +799,8 @@ export class WeeklyPerformanceReportDetailsPdfComponent extends UnsubscribeOnDes
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: hdr,
@@ -817,93 +820,10 @@ export class WeeklyPerformanceReportDetailsPdfComponent extends UnsubscribeOnDes
         //halign: 'left', // Left-align content for body by default
         //valign: 'middle', // Vertically align content
       },
-      //   didParseCell: (data: any) => {
-      //     let totalRowIndex = data.table.body.length - 2; // Ensure the correct last row index
-      //     let colSpan=2;
-      //     let averageRowIndex= data.table.body.length - 1; // Ensure the correct last row index
-      //     let depotCell=[6,7];
-      //     if(!showGateSurcharge) depotCell=[];
-      //     if(data.section=="body" && ((data.column.index%2)==0))
-      //     {
-      //        var key = `${data.row.raw[1]}`;
-
-      //        var matched=0;
-      //        var prop="";
-      //        switch (data.column.index)
-      //        {
-      //          case 2:
-      //           if(showGateSurcharge) prop="gateIn";
-      //           else if(showSteamSurcharge) prop="steaming";
-      //           else if(showCleanSurcharge) prop="cleaning";
-      //           else if(showRepairSurcharge) prop="repair";
-      //            break;
-      //          case 4:
-      //           if(showGateSurcharge) prop="gateOut";
-      //           break;
-      //          case 8:
-      //           if(showSteamSurcharge) prop="steaming";
-      //           break;
-      //         case 10:
-      //           if(showCleanSurcharge)prop="cleaning";
-      //            break;
-      //         case 12:
-      //           if(showRepairSurcharge)var prop="repair";
-      //           break;
-      //        }
-      //        if(prop)
-      //        {
-      //          var textColor="";
-      //         if(grpData.processExtremes[prop].highest?.key==key)
-      //           {
-      //             textColor="#009F00";
-      //           }
-      //           else if(grpData.processExtremes[prop].lowest?.key==key)
-      //           {
-      //             textColor="#EF0000";
-      //           }
-      //           if(textColor)
-      //           {
-      //             data.cell.styles.textColor=textColor;
-      //           }
-      //       }
-      //     }
-      //     if(data.row.index==totalRowIndex ||data.row.index==averageRowIndex){
-      //       data.cell.styles.fontStyle = 'bold';
-      //       data.cell.styles.fillColor=[231, 231, 231];
-      //       data.cell.styles.valign = 'middle'; // Center text vertically
-      //       if (data.column.index %2==0) {
-      //         data.cell.colSpan = colSpan;  // Merge 4 columns into one
-      //         data.cell.fontSize=8;
-      //         if(data.column.index === 0) data.cell.styles.halign = 'right'; // Center text horizontally
-
-      //       }
-
-      //     }
-      //     else if (depotCell.includes(data.column.index))
-      //     {
-      //       var dpWidth=10
-      //       data.cell.colSpan = colSpan;
-      //       data.column.width = `${dpWidth}px`;  // Add unit
-
-      // // Alternative approach if above doesn't work
-      // // setTimeout(() => {
-      // //     data.column.width = `${dpWidth}px`;
-      // //     // If your framework has a refresh/update method, call it here
-      // //     // e.g., gridApi.refreshHeader() for AG-Grid
-      // // }, 0);
-
-      // // Or try setting minWidth and maxWidth as well
-      // data.column.minWidth = dpWidth;
-      // data.column.maxWidth = dpWidth;
-      //     }
-
-      //     if (((data.row.index==totalRowIndex)||(data.row.index==averageRowIndex)||depotCell.includes(data.column.index)) 
-      //       && (data.column.index%2==1)//((data.column.index > 0 && data.column.index < colSpan)||(data.column.index%2==))
-      //     ) {
-      //       data.cell.text = ''; // Remove text from hidden columns
-      //       data.cell.colSpan = 0; // Hide these columns
-      //     }
-      //   },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
 

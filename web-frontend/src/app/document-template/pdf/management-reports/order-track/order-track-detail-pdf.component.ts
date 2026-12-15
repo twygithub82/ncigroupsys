@@ -31,6 +31,7 @@ import { autoTable, Cell, Styles } from 'jspdf-autotable';
 import { OrderTrackingItem } from 'app/data-sources/reports-management';
 import { overflow } from 'html2canvas/dist/types/css/property-descriptors/overflow';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -503,8 +504,8 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
     this.exportToPDF_r1();
   }
 
-  isRO(){
-    return this.repType=="ro";
+  isRO() {
+    return this.repType == "ro";
   }
   @ViewChild('pdfTable') pdfTable!: ElementRef; // Reference to the HTML content
   async exportToPDF_r1(fileName: string = 'document.pdf') {
@@ -529,23 +530,23 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
     let tableRowHeight = 8.5;
     let minHeightBodyCell = 5;
     let minHeightHeaderCol = 3;
-     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Landscape();
-    let fontSz_body= PDFUtility.ContentFontSize_Landscape()
+    let fontSz_hdr = PDFUtility.TableHeaderFontSize_Landscape();
+    let fontSz_body = PDFUtility.ContentFontSize_Landscape()
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
 
     const reportTitle = this.GetReportTitle();
 
-    var typ = this.isRO()?this.translatedLangText.RO:this.translatedLangText.SO;
-     const headers = [[
-      this.translatedLangText.S_N,  this.translatedLangText.SO_NO,
+    var typ = this.isRO() ? this.translatedLangText.RO : this.translatedLangText.SO;
+    const headers = [[
+      this.translatedLangText.S_N, this.translatedLangText.SO_NO,
       `${typ} ${this.translatedLangText.DATE}`,
       `${typ} ${this.translatedLangText.STATUS}`,
-      this.translatedLangText.CUSTOMER, 
-      this.translatedLangText.NO_OF_TANKS, 
+      this.translatedLangText.CUSTOMER,
+      this.translatedLangText.NO_OF_TANKS,
       this.translatedLangText.TANK_NO,
-      this.translatedLangText.LAST_CARGO, 
-      this.translatedLangText.PURPOSE, 
+      this.translatedLangText.LAST_CARGO,
+      this.translatedLangText.PURPOSE,
       this.translatedLangText.TANK_STATUS
     ]];
 
@@ -553,16 +554,16 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
       // Set columns 0 to 16 to be center aligned
       0: { halign: 'center', valign: 'middle', cellWidth: 10, minCellHeight: minHeightBodyCell },
       1: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell },
-      2: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell,  },
+      2: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell, },
       3: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell },
       4: { halign: 'center', valign: 'middle', cellWidth: 50, minCellHeight: minHeightBodyCell },
-      5: { halign: 'center', valign: 'middle', cellWidth: 30, minCellHeight: minHeightBodyCell,  },
-      6: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell,  },
+      5: { halign: 'center', valign: 'middle', cellWidth: 30, minCellHeight: minHeightBodyCell, },
+      6: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell, },
       7: { halign: 'center', valign: 'middle', cellWidth: 30, minCellHeight: minHeightBodyCell },
       8: { halign: 'center', valign: 'middle', cellWidth: 40, minCellHeight: minHeightBodyCell },
       9: { halign: 'center', valign: 'middle', cellWidth: 25, minCellHeight: minHeightBodyCell },
       // 10: { halign: 'center', valign: 'middle', minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },
-      
+
     };
 
     // Define headStyles with valid fontStyle
@@ -593,9 +594,9 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
     const cutoffDate = PDFUtility.FormatColon(this.translatedLangText.DATE, (Utility.convertEpochToDateStr(this.data.start_dt) + " - " + Utility.convertEpochToDateStr(this.data.end_dt))); // Replace with your actual cutoff date
     // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin , startY - 2, PDFUtility.RightSubTitleFontSize());
     const subtitlePos = 0;
-    startY=await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin,this.translate,reportTitle,cutoffDate,subtitlePos);
-    startY+= PDFUtility.GapBetweenSubTitleAndTable_Landscape();
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, reportTitle, cutoffDate, subtitlePos);
+    startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
 
     var idx = 0;
     let totalRepairCost = 0; // Initialize total repair cost
@@ -604,28 +605,27 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
     let CustomerCodeName = '';
     for (let n = 0; n < (this.repData?.length || 0); n++) {
       let itm = this.repData?.[n];
-      let index =n+1;
-      let tnkCnt=(itm?.tanks?.length||0);
-      for (let i=0;i<tnkCnt;i++){
-        var tnk=itm?.tanks?.[i];
-        
-       if(i===0){
-        data.push([
-          index.toString(), itm?.order_no || "", 
-          Utility.convertEpochToDateStr(itm?.order_date) || "", 
-          itm?.order_status || "",
-          itm?.customer || "",tnkCnt||"",
-          tnk?.tank_no || '',  tnk?.last_cargo || '', tnk?.purpose || '',tnk?.sot_status
-        ]);
-       }
-       else
-       {
-         data.push([
-          "",  "", "",  "", "",  "", 
-         tnk?.tank_no || '',  tnk?.last_cargo || '', tnk?.purpose || '',tnk?.sot_status
-        ]);
-       }
-       
+      let index = n + 1;
+      let tnkCnt = (itm?.tanks?.length || 0);
+      for (let i = 0; i < tnkCnt; i++) {
+        var tnk = itm?.tanks?.[i];
+
+        if (i === 0) {
+          data.push([
+            index.toString(), itm?.order_no || "",
+            Utility.convertEpochToDateStr(itm?.order_date) || "",
+            itm?.order_status || "",
+            itm?.customer || "", tnkCnt || "",
+            tnk?.tank_no || '', tnk?.last_cargo || '', tnk?.purpose || '', tnk?.sot_status
+          ]);
+        }
+        else {
+          data.push([
+            "", "", "", "", "", "",
+            tnk?.tank_no || '', tnk?.last_cargo || '', tnk?.purpose || '', tnk?.sot_status
+          ]);
+        }
+
       }
     }
 
@@ -635,6 +635,7 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
     let AllowedRowColSpan = -1;
     // Add table using autoTable plugin
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       head: headers,
@@ -654,7 +655,10 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
         //halign: 'left', // Left-align content for body by default
         //valign: 'middle', // Vertically align content
       },
-      
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -665,7 +669,7 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
             PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-            PDFUtility.addReportSubTitle_Landscape(pdf, cutoffDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+            PDFUtility.addReportSubTitle_Landscape(pdf, cutoffDate, pageWidth, leftMargin, rightMargin, subtitlePos);
             // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
             // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin, startY - 2, PDFUtility.RightSubTitleFontSize());
           }
@@ -673,8 +677,8 @@ export class OrderTrackingDetailPdfComponent extends UnsubscribeOnDestroyAdapter
       },
     });
 
-      await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
 
     // var gap = 7;
 

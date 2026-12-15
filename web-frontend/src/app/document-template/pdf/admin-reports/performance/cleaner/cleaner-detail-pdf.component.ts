@@ -31,6 +31,7 @@ import { autoTable, Styles } from 'jspdf-autotable';
 import { overflow } from 'html2canvas/dist/types/css/property-descriptors/overflow';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import { CleanerSummary, InventoryAnalyzer } from 'app/data-sources/reports-management';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -701,7 +702,7 @@ export class CleanerPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAd
     // }
     var idx = 0;
     let totalRepairCost = 0; // Initialize total repair cost
-    
+
     for (let n = 0; n < (this.repData?.length || 0); n++) {
 
       //let startY = lastTableFinalY + 15; // Start Y position for the current table
@@ -732,6 +733,7 @@ export class CleanerPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAd
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -752,6 +754,10 @@ export class CleanerPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAd
         fillColor: [255, 255, 255],
         //halign: 'left', // Left-align content for body by default
         //valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
 
       didDrawPage: (d: any) => {
@@ -827,6 +833,7 @@ export class CleanerPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAd
       data.push([n + 1, cln.cleaner_name, Utility.formatNumberDisplay(cln.total_cost || 0)]);
     }
     data.push(['', this.translatedLangText.TOTAL, Utility.formatNumberDisplay(grandTotal)]);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: data,
@@ -845,6 +852,9 @@ export class CleanerPerformanceDetailPdfComponent extends UnsubscribeOnDestroyAd
       },
       headStyles: headStyles, // Custom header styles
       didParseCell: function (hookData) {
+
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(hookData);
+
         const lastRowIndex = data.length - 1;
 
         if (hookData.row.index === lastRowIndex) {

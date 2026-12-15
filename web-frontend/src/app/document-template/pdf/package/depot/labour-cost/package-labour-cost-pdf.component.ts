@@ -52,6 +52,7 @@ import { TariffCleaningItem } from 'app/data-sources/tariff-cleaning';
 import { CustomerCompanyCleaningCategoryItem } from 'app/data-sources/customer-company-category';
 import { PackageBufferItem } from 'app/data-sources/package-buffer';
 import { PackageLabourItem } from 'app/data-sources/package-labour';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -79,7 +80,7 @@ export type ChartOptions = {
   markers?: ApexMarkers;
   labels: string[];
   responsive: ApexResponsive[];
-  
+
 };
 
 @Component({
@@ -102,7 +103,7 @@ export type ChartOptions = {
 export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter implements OnInit {
   translatedLangText: any = {};
   langText = {
-   NEW: 'COMMON-FORM.NEW',
+    NEW: 'COMMON-FORM.NEW',
     EDIT: 'COMMON-FORM.EDIT',
     HEADER: 'COMMON-FORM.CARGO-DETAILS',
     HEADER_OTHER: 'COMMON-FORM.CARGO-OTHER-DETAILS',
@@ -194,9 +195,9 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     EXPORT: 'COMMON-FORM.EXPORT',
     CUSTOMERS_SELECTED: 'COMMON-FORM.SELECTED',
     MULTIPLE: 'COMMON-FORM.MULTIPLE',
-     S_N: 'COMMON-FORM.S_N',
-    PACKAGE_LABOUR_COST:'COMMON-FORM.PACKAGE-LABOUR-COST',
-    LABOUR_COST:'COMMON-FORM.LABOUR-COST',
+    S_N: 'COMMON-FORM.S_N',
+    PACKAGE_LABOUR_COST: 'COMMON-FORM.PACKAGE-LABOUR-COST',
+    LABOUR_COST: 'COMMON-FORM.LABOUR-COST',
   }
 
   public lineChart2Options!: Partial<ChartOptions>;
@@ -269,7 +270,7 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     this.translateLangText();
     this.InitialDefaultData();
     this.date = this.data.date;
-  
+
 
 
     this.disclaimerNote = customerInfo.eirDisclaimerNote
@@ -332,7 +333,7 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     });
   }
 
- 
+
 
   chunkArray(array: any[], chunkSize: number): any[][] {
     const chunks: any[][] = [];
@@ -353,7 +354,7 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     }).join('/');
   }
 
-  
+
 
   translateLangText() {
     Utility.translateAllLangText(this.translate, this.langText).subscribe((translations: any) => {
@@ -393,7 +394,7 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
 
   @ViewChild('pdfTable') pdfTable!: ElementRef; // Reference to the HTML content
 
-   async exportToPDF_r1(fileName: string = 'document.pdf') {
+  async exportToPDF_r1(fileName: string = 'document.pdf') {
     const pageWidth = 210; // A4 width in mm (portrait)
     const pageHeight = 297; // A4 height in mm (portrait)
     const leftMargin = 10;
@@ -413,18 +414,18 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     let reportTitleCompanyLogo = 32;
     let tableHeaderHeight = 12;
     let tableRowHeight = 8.5;
-    let bufferTableWidth=8;
-    let tableWidth=pageWidth-leftMargin-rightMargin-bufferTableWidth;
+    let bufferTableWidth = 8;
+    let tableWidth = pageWidth - leftMargin - rightMargin - bufferTableWidth;
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
 
     var items = this.repData!;
     var index = 1;
-    const data: any[][] = items.map((item,index) => {
+    const data: any[][] = items.map((item, index) => {
       const row = [
-         index + 1,
+        index + 1,
         item.customer_company?.name || "-",
         this.parse2Decimal(item.cost!) || "-",
         this.displayLastUpdated(item) || "-",
@@ -441,15 +442,15 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
       this.translatedLangText.CUSTOMER,
       this.translatedLangText.LABOUR_COST,
       this.translatedLangText.LAST_UPDATE
-      
+
     ]];
 
     const comStyles: any = {
-      0: { cellWidth: 12,valign: 'middle', halign: 'center' },    // "No."
-      1: { valign: 'middle', halign: 'left'},   // "NAME"
-      2: { cellWidth:28,valign: 'middle', halign: 'center' },  // "CARGO_CLASS"
+      0: { cellWidth: 12, valign: 'middle', halign: 'center' },    // "No."
+      1: { valign: 'middle', halign: 'left' },   // "NAME"
+      2: { cellWidth: 28, valign: 'middle', halign: 'center' },  // "CARGO_CLASS"
       3: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "CARGO_UN_NO"
-     
+
     };
 
     // Define headStyles with valid fontStyle
@@ -472,62 +473,67 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     // Variable to store the final Y position of the last table
     let lastTableFinalY = 40;
 
-    let startY = lastTableFinalY ; // Start table 20mm below the customer name
+    let startY = lastTableFinalY; // Start table 20mm below the customer name
 
     pdf.setFontSize(8);
     pdf.setTextColor(0, 0, 0); // Black text
     // const cutoffDate = PDFUtility.FormatColon(this.translatedLangText.CLEANING_PERIOD, this.date); // Replace with your actual cutoff date
-    const cutoffDate ='';
-     const subtitlePos=0;
-    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-    this.translate, reportTitle, cutoffDate,subtitlePos);
+    const cutoffDate = '';
+    const subtitlePos = 0;
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, reportTitle, cutoffDate, subtitlePos);
     startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
-    
-      autoTable(pdf, {
-        head: headers,
-        body: data,
-        //startY: startY, // Start table at the current startY value
-        theme: 'grid',
-        margin: { top:startY, horizontal: leftMargin},
-        tableWidth: contentWidth,
-        styles: {
-          fontSize: fontSz_body,
-          minCellHeight: minHeightHeaderCol
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
-        },
-        
-        columnStyles: comStyles,
-        headStyles: headStyles, // Custom header styles
-        bodyStyles: {
-          fillColor: [255, 255, 255],
-          halign: 'left', // Left-align content for body by default
-          valign: 'middle', // Vertically align content
-        },
-        didDrawPage: (data: any) => {
-          const pageCount = pdf.getNumberOfPages();
+    autoTable(pdf, {
+      head: headers,
+      body: data,
+      //startY: startY, // Start table at the current startY value
+      theme: 'grid',
+      margin: { top: startY, horizontal: leftMargin },
+      tableWidth: contentWidth,
+      styles: {
+        fontSize: fontSz_body,
+        minCellHeight: minHeightHeaderCol
 
-          lastTableFinalY = data.cursor.y;
+      },
 
-          var pg = pagePositions.find(p => p.page == pageCount);
-          if (!pg) {
-            pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
-            if (pageCount > 1) {
-              // new Page (2nd Page onward) to add Report Title and date , Report title Y: top margin + 45(Company Logo:35 + space :10) , Date Y: top margin + 42 (Company Logo:35 + space :7)  
-              // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
-              // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 4, topMargin+42, 8);
-               PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-              // PDFUtility.addReportSubTitle_Portrait(pdf, cutoffDate, pageWidth, leftMargin, rightMargin,subtitlePos);
-            }
+      columnStyles: comStyles,
+      headStyles: headStyles, // Custom header styles
+      bodyStyles: {
+        fillColor: [255, 255, 255],
+        halign: 'left', // Left-align content for body by default
+        valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      didDrawPage: (data: any) => {
+        const pageCount = pdf.getNumberOfPages();
+
+        lastTableFinalY = data.cursor.y;
+
+        var pg = pagePositions.find(p => p.page == pageCount);
+        if (!pg) {
+          pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
+          if (pageCount > 1) {
+            // new Page (2nd Page onward) to add Report Title and date , Report title Y: top margin + 45(Company Logo:35 + space :10) , Date Y: top margin + 42 (Company Logo:35 + space :7)  
+            // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
+            // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 4, topMargin+42, 8);
+            PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+            // PDFUtility.addReportSubTitle_Portrait(pdf, cutoffDate, pageWidth, leftMargin, rightMargin,subtitlePos);
           }
-        },
-      });
+        }
+      },
+    });
 
-      await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
     // const totalPages = pdf.getNumberOfPages();
 
-    
-   
+
+
 
     this.generatingPdfProgress = 100;
     //pdf.save(fileName);
@@ -539,12 +545,12 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
 
   async exportToPDF_r2(fileName: string = 'document.pdf') {
     this.export(this.repData!);
-   
+
 
   }
 
 
- async export(items: TariffCleaningItem[]) {
+  async export(items: TariffCleaningItem[]) {
     const doc = new jsPDF();
 
     const pageWidth = 210; // A4 width in mm (portrait)
@@ -568,74 +574,80 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     let index = 1;
 
     const data: any[][] = items.map((item) => {
-                const row = [
-                  index++, // increment index for each item
-                  item.cargo || "-",
-                  item.class_cv || "-",
-                  item.un_no || "-",
-                  item.cleaning_method?.name || "-",
-                  item.cleaning_category?.name || "-",
-                  item.flash_point || "-",
-                  item.ban_type_cv || "-",
-                  item.cleaning_category?.cost || "-",
-                ];
-                return row;
-            });
+      const row = [
+        index++, // increment index for each item
+        item.cargo || "-",
+        item.class_cv || "-",
+        item.un_no || "-",
+        item.cleaning_method?.name || "-",
+        item.cleaning_category?.name || "-",
+        item.flash_point || "-",
+        item.ban_type_cv || "-",
+        item.cleaning_category?.cost || "-",
+      ];
+      return row;
+    });
     var sysCurrencyCode = Utility.GetSystemCurrencyCode();
-     autoTable(doc, {
-                startY: lastTableFinalY,
-                head: [[
-                    this.translatedLangText.S_N,
-                    this.translatedLangText.DESCRIPTION,
-                    this.translatedLangText.UNIT,
-                    this.translatedLangText.MANHOUR,
-                    `${this.translatedLangText.MATERIAL_COST}(${sysCurrencyCode})`
-                ]],
-                body: data,
-                theme: "grid",
-                margin: { left: leftMargin, right: rightMargin },
-                styles: { fontSize: table_body_fontsize, cellPadding: 2 },
-                headStyles: {
-                  fillColor: [220, 220, 220],
-                  textColor: [0, 0, 0],
-                  fontStyle: 'bold',
-                  halign: 'center',   // ✅ centers header text
-                  valign: 'middle'
-                },
-                columnStyles: {
-                    0: { cellWidth: 12,valign: 'middle', halign: 'center' },    // "No."
-                    1: { cellWidth: 93 ,valign: 'middle', halign: 'center'},   // "Description"
-                    2: { cellWidth: 20, valign: 'middle', halign: 'center' },  // "Unit"
-                    3: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Manhour"
-                    4: { cellWidth: 40, valign: 'middle', halign: 'center' }   // "Material Cost"
-                },
-                didDrawPage: (d: any) => {
-                    lastTableFinalY = d.cursor.y + 8;
-                    const pageCount = doc.getNumberOfPages();
-                    if (!pagePositions.find(p => p.page === pageCount)) {
-                        pagePositions.push({
-                            page: pageCount,
-                            x: doc.internal.pageSize.width - 20,
-                            y: doc.internal.pageSize.height - 10
-                        });
-                    }
-                }
-            });
+    const koreanReady = KoreanFontHelper.initialize(doc);
 
-    
+    autoTable(doc, {
+      startY: lastTableFinalY,
+      head: [[
+        this.translatedLangText.S_N,
+        this.translatedLangText.DESCRIPTION,
+        this.translatedLangText.UNIT,
+        this.translatedLangText.MANHOUR,
+        `${this.translatedLangText.MATERIAL_COST}(${sysCurrencyCode})`
+      ]],
+      body: data,
+      theme: "grid",
+      margin: { left: leftMargin, right: rightMargin },
+      styles: { fontSize: table_body_fontsize, cellPadding: 2 },
+      headStyles: {
+        fillColor: [220, 220, 220],
+        textColor: [0, 0, 0],
+        fontStyle: 'bold',
+        halign: 'center',   // ✅ centers header text
+        valign: 'middle'
+      },
+      columnStyles: {
+        0: { cellWidth: 12, valign: 'middle', halign: 'center' },    // "No."
+        1: { cellWidth: 93, valign: 'middle', halign: 'center' },   // "Description"
+        2: { cellWidth: 20, valign: 'middle', halign: 'center' },  // "Unit"
+        3: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Manhour"
+        4: { cellWidth: 40, valign: 'middle', halign: 'center' }   // "Material Cost"
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      didDrawPage: (d: any) => {
+        lastTableFinalY = d.cursor.y + 8;
+        const pageCount = doc.getNumberOfPages();
+        if (!pagePositions.find(p => p.page === pageCount)) {
+          pagePositions.push({
+            page: pageCount,
+            x: doc.internal.pageSize.width - 20,
+            y: doc.internal.pageSize.height - 10
+          });
+        }
+      }
+    });
+
+
 
     const totalPages = doc.getNumberOfPages();
 
     // Add page numbers
     for (const { page } of pagePositions) {
-        doc.setFontSize(8);
-        doc.setPage(page);
-        doc.text(`Page ${page} of ${totalPages}`, doc.internal.pageSize.width - 14, doc.internal.pageSize.height - 8, { align: 'right' });
+      doc.setFontSize(8);
+      doc.setPage(page);
+      doc.text(`Page ${page} of ${totalPages}`, doc.internal.pageSize.width - 14, doc.internal.pageSize.height - 8, { align: 'right' });
     }
 
     doc.save("CleaningTariff.pdf");
     this.dialogRef.close();
-}
+  }
 
 
 
@@ -840,7 +852,7 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
 
   GetReportTitle(): string {
     var title: string = '';
-     title = `${this.translatedLangText.PACKAGE_LABOUR_COST}`;
+    title = `${this.translatedLangText.PACKAGE_LABOUR_COST}`;
     return `${title}`
   }
 
@@ -1018,7 +1030,7 @@ export class PackageLabourCostPdfComponent extends UnsubscribeOnDestroyAdapter i
     }
   }
 
-    displayLastUpdated(r: any) {
+  displayLastUpdated(r: any) {
     var updatedt = r.update_dt;
     if (updatedt === null) {
       updatedt = r.create_dt;

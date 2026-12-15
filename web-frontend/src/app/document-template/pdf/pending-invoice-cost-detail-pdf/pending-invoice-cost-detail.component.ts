@@ -32,6 +32,7 @@ import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { ModulePackageService } from 'app/services/module-package.service';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -246,7 +247,7 @@ export class PendingInvoiceCostDetailPdfComponent extends UnsubscribeOnDestroyAd
     S_N: 'COMMON-FORM.S_N',
     GATE_IN: 'COMMON-FORM.GATE-IN',
     GATE_OUT: 'COMMON-FORM.GATE-OUT',
-    
+
   }
 
   cut_off_dt: string;
@@ -828,7 +829,7 @@ export class PendingInvoiceCostDetailPdfComponent extends UnsubscribeOnDestroyAd
       this.translatedLangText.LAST_CARGO, this.translatedLangText.JOB_NO,
 
       this.translatedLangText.DATE_IN, this.translatedLangText.DATE_OUT,
-      this.translatedLangText.GATE_IN, this.translatedLangText.GATE_OUT, 
+      this.translatedLangText.GATE_IN, this.translatedLangText.GATE_OUT,
       this.translatedLangText.PREINSP_COST,
       this.translatedLangText.LOLO_COST, this.translatedLangText.DAYS,
       this.translatedLangText.STORAGE_COST,
@@ -1039,6 +1040,9 @@ export class PendingInvoiceCostDetailPdfComponent extends UnsubscribeOnDestroyAd
       pdf.setDrawColor(0, 0, 0); // red line color
       pdf.setLineWidth(0.1);
       pdf.setLineDashPattern([0.01, 0.01], 0.1);
+      const koreanReady = KoreanFontHelper.initialize(pdf);
+
+
       // Add table using autoTable plugin
       autoTable(pdf, {
         head: headers,
@@ -1078,6 +1082,10 @@ export class PendingInvoiceCostDetailPdfComponent extends UnsubscribeOnDestroyAd
           fillColor: [255, 255, 255],
           halign: 'left', // Left-align content for body by default
           valign: 'middle', // Vertically align content
+        },
+        didParseCell: (hook) => {
+          if (!koreanReady) return;
+          KoreanFontHelper.SetCellContentFont(hook);
         },
         didDrawPage: (data: any) => {
           const pageCount = pdf.getNumberOfPages();
@@ -1174,6 +1182,7 @@ export class PendingInvoiceCostDetailPdfComponent extends UnsubscribeOnDestroyAd
       var cust = this.repBillingCustomers[n];
       data.push([n + 1, cust.customer, this.displayTotalCost(cust)]);
     }
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: data,
@@ -1191,6 +1200,10 @@ export class PendingInvoiceCostDetailPdfComponent extends UnsubscribeOnDestroyAd
         valign: 'middle', // Vertically align content
       },
       headStyles: headStyles, // Custom header styles
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 

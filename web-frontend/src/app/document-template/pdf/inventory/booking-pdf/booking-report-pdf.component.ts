@@ -29,6 +29,7 @@ import { PDFUtility } from 'app/utilities/pdf-utility';
 import autoTable, { Styles } from 'jspdf-autotable';
 
 import { ESTIMATE_APPROVED_STATUS, Utility } from "app/utilities/utility";
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -55,7 +56,7 @@ export interface DialogData {
 export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements OnInit {
   translatedLangText: any = {};
   langText = {
-      NEW: 'COMMON-FORM.NEW',
+    NEW: 'COMMON-FORM.NEW',
     STATUS: 'COMMON-FORM.STATUS',
     SO_NO: 'COMMON-FORM.SO-NO',
     CUSTOMER_CODE: 'COMMON-FORM.CUSTOMER-CODE',
@@ -108,8 +109,8 @@ export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements 
     SAVE: 'COMMON-FORM.SAVE',
     UPDATE: 'COMMON-FORM.UPDATE',
     DATE: 'COMMON-FORM.DATE',
-    S_N:'COMMON-FORM.S_N',
-    BOOKING:'COMMON-FORM.BOOKING',
+    S_N: 'COMMON-FORM.S_N',
+    BOOKING: 'COMMON-FORM.BOOKING',
   }
 
   type?: string | null;
@@ -147,7 +148,7 @@ export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements 
   generatingPdfLoading$: Observable<boolean> = this.generatingPdfLoadingSubject.asObservable();
   generatingPdfProgress = 0;
   isEstimateApproved: boolean = false;
-  repData:StoringOrderTankItem[]=[];
+  repData: StoringOrderTankItem[] = [];
   constructor(
     public dialogRef: MatDialogRef<BookingPdfComponent>,
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
@@ -381,36 +382,36 @@ export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements 
 
 
   @ViewChild('pdfTable') pdfTable!: ElementRef; // Reference to the HTML content
-   async exportToPDF_r1(fileName: string = 'document.pdf') {
-     const pageWidth = 297; // A4 width in mm (landscape)
-        const pageHeight = 220; // A4 height in mm (landscape)
-        const leftMargin = 10;
-        const rightMargin = 10;
-        const topMargin = 5;
-        const bottomMargin = 5;
-        const contentWidth = pageWidth - leftMargin - rightMargin;
-        const maxContentHeight = pageHeight - topMargin - bottomMargin;
-    
-        this.generatingPdfLoadingSubject.next(true);
-        this.generatingPdfProgress = 0;
-    
-        const pdf = new jsPDF('l', 'mm', 'a4'); // Changed orientation to portr
-     //const cardElements = this.pdfTable.nativeElement.querySelectorAll('.card');
-     let pageNumber = 1;
- 
-     let reportTitleCompanyLogo = 32;
-     let tableHeaderHeight = 12;
-     let tableRowHeight = 8.5;
-     let bufferTableWidth=8;
-     let tableWidth=pageWidth-leftMargin-rightMargin-bufferTableWidth;
-     let minHeightHeaderCol = 3;
-     let minHeightBodyCell = 5;
-     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-     let fontSz_body= PDFUtility.ContentFontSize_Portrait()
- 
-     var items:StoringOrderTankItem[] = this.repData!;
-     var index = 1;
-     const data: any[][] = items.flatMap((item) => {
+  async exportToPDF_r1(fileName: string = 'document.pdf') {
+    const pageWidth = 297; // A4 width in mm (landscape)
+    const pageHeight = 220; // A4 height in mm (landscape)
+    const leftMargin = 10;
+    const rightMargin = 10;
+    const topMargin = 5;
+    const bottomMargin = 5;
+    const contentWidth = pageWidth - leftMargin - rightMargin;
+    const maxContentHeight = pageHeight - topMargin - bottomMargin;
+
+    this.generatingPdfLoadingSubject.next(true);
+    this.generatingPdfProgress = 0;
+
+    const pdf = new jsPDF('l', 'mm', 'a4'); // Changed orientation to portr
+    //const cardElements = this.pdfTable.nativeElement.querySelectorAll('.card');
+    let pageNumber = 1;
+
+    let reportTitleCompanyLogo = 32;
+    let tableHeaderHeight = 12;
+    let tableRowHeight = 8.5;
+    let bufferTableWidth = 8;
+    let tableWidth = pageWidth - leftMargin - rightMargin - bufferTableWidth;
+    let minHeightHeaderCol = 3;
+    let minHeightBodyCell = 5;
+    let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
+
+    var items: StoringOrderTankItem[] = this.repData!;
+    var index = 1;
+    const data: any[][] = items.flatMap((item) => {
       if (!item.booking || item.booking.length === 0) {
         return []; // Skip this item completely
       }
@@ -431,11 +432,11 @@ export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements 
         ];
       });
     });
-     const pagePositions: { page: number; x: number; y: number }[] = [];
-     // const progressValue = 100 / cardElements.length;
-     var sysCurrencyCode = Utility.GetSystemCurrencyCode();
-     const reportTitle = this.GetReportTitle();
-     const headers = [[
+    const pagePositions: { page: number; x: number; y: number }[] = [];
+    // const progressValue = 100 / cardElements.length;
+    var sysCurrencyCode = Utility.GetSystemCurrencyCode();
+    const reportTitle = this.GetReportTitle();
+    const headers = [[
       this.translatedLangText.S_N,
       this.translatedLangText.TANK_NO,
       this.translatedLangText.CUSTOMER,
@@ -447,112 +448,117 @@ export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements 
       this.translatedLangText.BOOKING_TYPE,
       this.translatedLangText.REFERENCE,
       this.translatedLangText.SURVEYOR
-       
-     ]];
- 
-     const comStyles: any = {
-       0: { cellWidth: 12,valign: 'middle', halign: 'center' },    // "S_N."
-       1: { cellWidth: 28 ,valign: 'middle', halign: 'center'},   // "TANK_NO"
-       2: {  cellWidth: 30 ,valign: 'middle', halign: 'center' },  // "CUSTOMER"
-       3: { cellWidth: 30, valign: 'middle', halign: 'center' },  // "EIR_NO"
-       4: { cellWidth: 25, valign: 'middle', halign: 'center' },   // "EIR_DATE "
-       5: { cellWidth: 18,valign: 'middle', halign: 'center' },    // "STATUS."
-       6: { cellWidth: 20 ,valign: 'middle', halign: 'center'},   // "YARD"
-       7: {  cellWidth: 25,valign: 'middle', halign: 'center' },  // "BOOKING_DATE"
-       8: { cellWidth: 30, valign: 'middle', halign: 'center' },  // "BOOKING_TYPE"
-       9: { cellWidth: 30, valign: 'middle', halign: 'center' },   // "REFERENCE "
-       10: { cellWidth: 30, valign: 'middle', halign: 'center' },   // "SURVEYOR "
-     };
- 
-     // Define headStyles with valid fontStyle
-     const headStyles: Partial<Styles> = {
+
+    ]];
+
+    const comStyles: any = {
+      0: { cellWidth: 12, valign: 'middle', halign: 'center' },    // "S_N."
+      1: { cellWidth: 28, valign: 'middle', halign: 'center' },   // "TANK_NO"
+      2: { cellWidth: 30, valign: 'middle', halign: 'center' },  // "CUSTOMER"
+      3: { cellWidth: 30, valign: 'middle', halign: 'center' },  // "EIR_NO"
+      4: { cellWidth: 25, valign: 'middle', halign: 'center' },   // "EIR_DATE "
+      5: { cellWidth: 18, valign: 'middle', halign: 'center' },    // "STATUS."
+      6: { cellWidth: 20, valign: 'middle', halign: 'center' },   // "YARD"
+      7: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "BOOKING_DATE"
+      8: { cellWidth: 30, valign: 'middle', halign: 'center' },  // "BOOKING_TYPE"
+      9: { cellWidth: 30, valign: 'middle', halign: 'center' },   // "REFERENCE "
+      10: { cellWidth: 30, valign: 'middle', halign: 'center' },   // "SURVEYOR "
+    };
+
+    // Define headStyles with valid fontStyle
+    const headStyles: Partial<Styles> = {
       fillColor: [211, 211, 211], // Background color
       textColor: 0, // Text color (white)
       fontStyle: "bold", // Valid fontStyle value
-      fontSize:fontSz_hdr,
+      fontSize: fontSz_hdr,
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: 201,
       lineWidth: 0.1
     };
- 
-     let currentY = topMargin;
-     let scale = this.scale;
-     pagePositions.push({ page: pageNumber, x: pageWidth - rightMargin, y: pageHeight - bottomMargin / 1.5 });
- 
- 
-     // await Utility.addHeaderWithCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate);
-     // await Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 35);
- 
-     // Variable to store the final Y position of the last table
-     let lastTableFinalY = 40;
- 
-     let startY = lastTableFinalY ; // Start table 20mm below the customer name
- 
-     pdf.setFontSize(8);
-     pdf.setTextColor(0, 0, 0); // Black text
-     // const cutoffDate = PDFUtility.FormatColon(this.translatedLangText.CLEANING_PERIOD, this.date); // Replace with your actual cutoff date
-     const cutoffDate ='';
-      const subtitlePos=0;
-     startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-     this.translate, reportTitle, cutoffDate,subtitlePos);
-     startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
-    
- 
-       autoTable(pdf, {
-         head: headers,
-         body: data,
-         //startY: startY, // Start table at the current startY value
-         theme: 'grid',
-         margin: { top:startY, horizontal: leftMargin},
-         tableWidth: contentWidth,
-         styles: {
-           fontSize: fontSz_body,
-           minCellHeight: minHeightHeaderCol
- 
-         },
-         
-         columnStyles: comStyles,
-         headStyles: headStyles, // Custom header styles
-         bodyStyles: {
-           fillColor: [255, 255, 255],
-           halign: 'left', // Left-align content for body by default
-           valign: 'middle', // Vertically align content
-         },
-         didDrawPage: (data: any) => {
-           const pageCount = pdf.getNumberOfPages();
- 
-           lastTableFinalY = data.cursor.y;
- 
-           var pg = pagePositions.find(p => p.page == pageCount);
-           if (!pg) {
-             pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
-             if (pageCount > 1) {
-               
-                PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-             }
-           }
-         },
-       });
- 
-       await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-       rightMargin, this.translate,pagePositions);
-     // const totalPages = pdf.getNumberOfPages();
- 
-     
-    
- 
-     this.generatingPdfProgress = 100;
-     //pdf.save(fileName);
-     this.generatingPdfProgress = 0;
-     this.generatingPdfLoadingSubject.next(false);
-     Utility.previewPDF(pdf, `${this.GetReportTitle()}.pdf`);
-     this.dialogRef.close();
-   }
+
+    let currentY = topMargin;
+    let scale = this.scale;
+    pagePositions.push({ page: pageNumber, x: pageWidth - rightMargin, y: pageHeight - bottomMargin / 1.5 });
+
+
+    // await Utility.addHeaderWithCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate);
+    // await Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 35);
+
+    // Variable to store the final Y position of the last table
+    let lastTableFinalY = 40;
+
+    let startY = lastTableFinalY; // Start table 20mm below the customer name
+
+    pdf.setFontSize(8);
+    pdf.setTextColor(0, 0, 0); // Black text
+    // const cutoffDate = PDFUtility.FormatColon(this.translatedLangText.CLEANING_PERIOD, this.date); // Replace with your actual cutoff date
+    const cutoffDate = '';
+    const subtitlePos = 0;
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, reportTitle, cutoffDate, subtitlePos);
+    startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
+
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
+    autoTable(pdf, {
+      head: headers,
+      body: data,
+      //startY: startY, // Start table at the current startY value
+      theme: 'grid',
+      margin: { top: startY, horizontal: leftMargin },
+      tableWidth: contentWidth,
+      styles: {
+        fontSize: fontSz_body,
+        minCellHeight: minHeightHeaderCol
+
+      },
+
+      columnStyles: comStyles,
+      headStyles: headStyles, // Custom header styles
+      bodyStyles: {
+        fillColor: [255, 255, 255],
+        halign: 'left', // Left-align content for body by default
+        valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      didDrawPage: (data: any) => {
+        const pageCount = pdf.getNumberOfPages();
+
+        lastTableFinalY = data.cursor.y;
+
+        var pg = pagePositions.find(p => p.page == pageCount);
+        if (!pg) {
+          pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
+          if (pageCount > 1) {
+
+            PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+          }
+        }
+      },
+    });
+
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
+    // const totalPages = pdf.getNumberOfPages();
+
+
+
+
+    this.generatingPdfProgress = 100;
+    //pdf.save(fileName);
+    this.generatingPdfProgress = 0;
+    this.generatingPdfLoadingSubject.next(false);
+    Utility.previewPDF(pdf, `${this.GetReportTitle()}.pdf`);
+    this.dialogRef.close();
+  }
 
   GetReportTitle(): string {
     var title: string = '';
-     title = `${this.translatedLangText.BOOKING}`;
+    title = `${this.translatedLangText.BOOKING}`;
     return `${title}`
   }
   displayLastUpdated(r: any) {
@@ -565,15 +571,15 @@ export class BookingPdfComponent extends UnsubscribeOnDestroyAdapter implements 
   }
 
 
- 
+
 
   getReportTitle() {
     return this.translatedLangText.RESIDUE_CARGO_DISPOSAL;
   }
 
- 
 
- 
+
+
   getPdfFileName(): string {
     var fileName = `${this.residueItem.storing_order_tank.tank_no} (${this.estimate_no!}).pdf`;
 

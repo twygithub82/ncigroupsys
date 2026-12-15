@@ -29,6 +29,7 @@ import autoTable, { RowInput, Styles } from 'jspdf-autotable';
 import { BusinessLogicUtil } from 'app/utilities/businesslogic-util';
 import { InGateCleaningDS } from 'app/data-sources/in-gate-cleaning';
 import { AuthService } from '@core';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -228,43 +229,43 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
     OF: 'COMMON-FORM.OF',
     REPAIR_ESTIMATE: 'COMMON-FORM.REPAIR-ESTIMATE',
     QUOTATION_DATE: 'COMMON-FORM.QUOTATION-DATE',
-    ESTIMATE_TOTAL:'COMMON-FORM.ESTIMATE-TOTAL',
-    APPROVED_TOTAL:'COMMON-FORM.APPROVED-TOTAL',
-    MATERIAL_COST$:'COMMON-FORM.MATERIAL-COST$',
-    TOTAL_COST:'COMMON-FORM.TOTAL-COST',
-    PERCENTAGE_SYMBOL:'COMMON-FORM.PERCENTAGE-SYMBOL',
-    TOTAL:'COMMON-FORM.TOTAL',
-    LESSEE:'COMMON-FORM.LESSEE',
-    PREPARED_BY:'COMMON-FORM.PREPARED-BY',
-    REPAIR_DISCLAIMER:'COMMON-FORM.REPAIR-DISCLAIMER',
-    APPROVED_BY:'COMMON-FORM.APPROVED-BY',
-    EQUIVALENT:'COMMON-FORM.EQUIVALENT',
-    AMOUNT:'COMMON-FORM.AMOUNT',
-    HRS:'COMMON-FORM.HRS',
-    SUMMARY_COST:'COMMON-FORM.SUMMARY-COST',
-    NOTE:'COMMON-FORM.NOTE',
-    CLEANING_REPORT:'COMMON-FORM.CLEANING-REPORT',
-    CERTIFICATE_CLEANILINESS:'COMMON-FORM.CERTIFICATE-CLEANILINESS',
-    CERTIFICATE_NO:'COMMON-FORM.CERTIFICATE-NO',
-    REFERENCE_NO:'COMMON-FORM.REFERENCE-NO',
-    CARGO:'COMMON-FORM.CARGO',
-    CARGO_NATURE:'COMMON-FORM.CARGO-NATURE',
-    CARGO_CLASS:'COMMON-FORM.CARGO-CLASS',
-    UN_NO:'COMMON-FORM.CARGO-UN-NO',
-    CLEANING_DETAILS:'COMMON-FORM.CLEANING-DETAILS',
+    ESTIMATE_TOTAL: 'COMMON-FORM.ESTIMATE-TOTAL',
+    APPROVED_TOTAL: 'COMMON-FORM.APPROVED-TOTAL',
+    MATERIAL_COST$: 'COMMON-FORM.MATERIAL-COST$',
+    TOTAL_COST: 'COMMON-FORM.TOTAL-COST',
+    PERCENTAGE_SYMBOL: 'COMMON-FORM.PERCENTAGE-SYMBOL',
+    TOTAL: 'COMMON-FORM.TOTAL',
+    LESSEE: 'COMMON-FORM.LESSEE',
+    PREPARED_BY: 'COMMON-FORM.PREPARED-BY',
+    REPAIR_DISCLAIMER: 'COMMON-FORM.REPAIR-DISCLAIMER',
+    APPROVED_BY: 'COMMON-FORM.APPROVED-BY',
+    EQUIVALENT: 'COMMON-FORM.EQUIVALENT',
+    AMOUNT: 'COMMON-FORM.AMOUNT',
+    HRS: 'COMMON-FORM.HRS',
+    SUMMARY_COST: 'COMMON-FORM.SUMMARY-COST',
+    NOTE: 'COMMON-FORM.NOTE',
+    CLEANING_REPORT: 'COMMON-FORM.CLEANING-REPORT',
+    CERTIFICATE_CLEANILINESS: 'COMMON-FORM.CERTIFICATE-CLEANILINESS',
+    CERTIFICATE_NO: 'COMMON-FORM.CERTIFICATE-NO',
+    REFERENCE_NO: 'COMMON-FORM.REFERENCE-NO',
+    CARGO: 'COMMON-FORM.CARGO',
+    CARGO_NATURE: 'COMMON-FORM.CARGO-NATURE',
+    CARGO_CLASS: 'COMMON-FORM.CARGO-CLASS',
+    UN_NO: 'COMMON-FORM.CARGO-UN-NO',
+    CLEANING_DETAILS: 'COMMON-FORM.CLEANING-DETAILS',
     CLEANING_PROCEDURE: "COMMON-FORM.CLEANING-PROCEDURE",
     CLEANING_DATE: "COMMON-FORM.CLEANING-DATE",
     CLEANED_BY: "COMMON-FORM.CLEANED-BY",
-    COMPLETION_DATE:"COMMON-FORM.COMPLETION-DATE",
-    DESCRIPTION_STEPS:'COMMON-FORM.DESCRIPTION-STEPS',
-    MINUTES:'COMMON-FORM.MINUTES',
-    COMMENTS:'COMMON-FORM.COMMENTS',
-    GENERATED_DATE:'COMMON-FORM.GENERATED-DATE',
-    GENERATED_BY:'COMMON-FORM.GENERATED-BY',
-    CARGO_NAME:'COMMON-FORM.CARGO-NAME',
-    
+    COMPLETION_DATE: "COMMON-FORM.COMPLETION-DATE",
+    DESCRIPTION_STEPS: 'COMMON-FORM.DESCRIPTION-STEPS',
+    MINUTES: 'COMMON-FORM.MINUTES',
+    COMMENTS: 'COMMON-FORM.COMMENTS',
+    GENERATED_DATE: 'COMMON-FORM.GENERATED-DATE',
+    GENERATED_BY: 'COMMON-FORM.GENERATED-BY',
+    CARGO_NAME: 'COMMON-FORM.CARGO-NAME',
 
-    
+
+
   }
   @Output() repairEstimateEvent = new EventEmitter<any>();
 
@@ -329,8 +330,8 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
     super();
     this.translateLangText();
     this.cleanDS = new InGateCleaningDS(this.apollo);
-    this.cleanGuid= data.cleaning_guid;
-    
+    this.cleanGuid = data.cleaning_guid;
+
     // this.repairPartDS = new RepairPartDS(this.apollo);
     // this.sotDS = new StoringOrderTankDS(this.apollo);
     // this.ccDS = new CustomerCompanyDS(this.apollo);
@@ -352,16 +353,16 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
     // ]);
     if (this.cleanGuid) {
       await this.getCleaningReportData();
-     
+
       this.generatePDF();
     }
   }
 
-  
+
 
   async generatePDF(): Promise<void> {
     await this.exportToPDF_r2();
-   
+
   }
 
   async addHeader(pdf: jsPDF, pageWidth: number, leftRightMargin: number, topMargin: number): Promise<number> {
@@ -432,19 +433,19 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
   }
 
   async getCleaningReportData(): Promise<void> {
-  const where = { guid: { eq: this.cleanGuid } };
+    const where = { guid: { eq: this.cleanGuid } };
 
-  try {
-    const data = await firstValueFrom(
-      this.cleanDS.searchCleaningReport(where)
-    );
+    try {
+      const data = await firstValueFrom(
+        this.cleanDS.searchCleaningReport(where)
+      );
 
-    this.cleanItem = data;
-  } catch (error) {
-    console.error('Failed to get cleaning report data', error);
-    throw error; // optional, only if caller needs to know
+      this.cleanItem = data;
+    } catch (error) {
+      console.error('Failed to get cleaning report data', error);
+      throw error; // optional, only if caller needs to know
+    }
   }
-}
 
   // getRepairData(): Promise<any[]> {
   //   return new Promise((resolve, reject) => {
@@ -512,14 +513,14 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
     return -1;
   }
 
-  
+
   displayDamageRepairCode(damageRepair: any[], filterCode: number): string {
     return damageRepair?.filter((x: any) => x.code_type === filterCode && ((!x.delete_dt && x.action !== 'cancel') || (x.delete_dt && x.action === 'rollback'))).map(item => {
       return item.code_cv;
     }).join('/');
   }
 
- 
+
 
   translateLangText() {
     Utility.translateAllLangText(this.translate, this.langText).subscribe((translations: any) => {
@@ -540,7 +541,7 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
   }
 
   calculateCost() {
-   // this.repairCost = this.repairDS.calculateCost(this.repairItem, this.repairItem?.repair_part);
+    // this.repairCost = this.repairDS.calculateCost(this.repairItem, this.repairItem?.repair_part);
     // this.repairCost = this.repairDS.calculateCostWithRoundUp(this.repairItem, this.repairItem?.repair_part);
     console.log(this.repairCost)
   }
@@ -625,9 +626,9 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
 
   @ViewChild('pdfTable') pdfTable!: ElementRef; // Reference to the HTML content
 
-  
+
   getReportTitle() {
-    return (this.translatedLangText.CERTIFICATE_CLEANILINESS).toUpperCase() ;
+    return (this.translatedLangText.CERTIFICATE_CLEANILINESS).toUpperCase();
   }
 
   async exportToPDF_r2(fileName: string = 'document.pdf') {
@@ -659,7 +660,7 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
 
     const reportTitle = this.translatedLangText.CERTIFICATE_CLEANILINESS;
 
-    
+
 
     let currentY = topMargin;
     let scale = this.scale;
@@ -669,38 +670,39 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
     // Variable to store the final Y position of the last table
     let lastTableFinalY = 40;
 
-    let startY = lastTableFinalY ; // Start table 20mm below the customer name
+    let startY = lastTableFinalY; // Start table 20mm below the customer name
     var item = this.cleanItem[0];
     var cc = item.storing_order_tank?.storing_order?.customer_company;
-    
-     await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
-       this.translate, '', '');
-       
-       this.addStyledTextArrayRTL(pdf, 
-        [
-          { text: `${this.translatedLangText.CERTIFICATE_NO}: `, fontSize: 11, textColor: [0, 0, 0] },
-          { text: `${item.storing_order_tank?.in_gate?.[0]?.eir_no||''}`, fontSize: 11, textColor: [0, 0, 0], underline: false }
-        ], 
-        startY-3, rightMargin+2);
-        startY+=9;
-        PDFUtility.AddTextAtCenterPage(pdf,reportTitle.toUpperCase(),  pageWidth,leftMargin,rightMargin,startY,22,'',true);
 
-        var w= 70;
-        var h=10;
-       var startX=pageWidth-rightMargin-w;
-      
-      //  PDFUtility.drawBoxWithText(pdf,{x:startX,y:startY-8,width:w,height:h,radius:0,text:`${this.translatedLangText.CERTIFICATE_NO}: ${item.storing_order_tank?.in_gate?.[0]?.eir_no||''}`});
-    startY+=(PDFUtility.GapBetweenSubTitleAndTable_Portrait()*2) - PDFUtility.GapBetweenLeftTitleAndTable();
-    
-    startY= await this.AddCustomerInfoTable_r1(pdf, pageWidth, leftMargin, rightMargin,startY);
+    await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, '', '');
+
+    this.addStyledTextArrayRTL(pdf,
+      [
+        { text: `${this.translatedLangText.CERTIFICATE_NO}: `, fontSize: 11, textColor: [0, 0, 0] },
+        { text: `${item.storing_order_tank?.in_gate?.[0]?.eir_no || ''}`, fontSize: 11, textColor: [0, 0, 0], underline: false }
+      ],
+      startY - 3, rightMargin + 2);
+    startY += 9;
+    PDFUtility.AddTextAtCenterPage(pdf, reportTitle.toUpperCase(), pageWidth, leftMargin, rightMargin, startY, 22, '', true);
+
+    var w = 70;
+    var h = 10;
+    var startX = pageWidth - rightMargin - w;
+
+    //  PDFUtility.drawBoxWithText(pdf,{x:startX,y:startY-8,width:w,height:h,radius:0,text:`${this.translatedLangText.CERTIFICATE_NO}: ${item.storing_order_tank?.in_gate?.[0]?.eir_no||''}`});
+    startY += (PDFUtility.GapBetweenSubTitleAndTable_Portrait() * 2) - PDFUtility.GapBetweenLeftTitleAndTable();
+
+    startY = await this.AddCustomerInfoTable_r1(pdf, pageWidth, leftMargin, rightMargin, startY);
     //  w= (pageWidth+2)-rightMargin-leftMargin;
 
-     startY+=5;
-    startY= this.AddCleanlinessComments(pdf, CLEANLINESS_COMMENT_CONFIG,  
-      { sealNo: `${item.seal_no||"-"}`
-        ,remark: `${item.remarks||"-"}`
-        ,generatedBy: `${this.authService.currentUserName||"-"}`
-        ,generatedDate: `${this.formatDateToString(new Date())||""}`
+    startY += 5;
+    startY = this.AddCleanlinessComments(pdf, CLEANLINESS_COMMENT_CONFIG,
+      {
+        sealNo: `${item.seal_no || "-"}`
+        , remark: `${item.remarks || "-"}`
+        , generatedBy: `${this.authService.currentUserName || "-"}`
+        , generatedDate: `${this.formatDateToString(new Date()) || ""}`
       }, startY);
     // h=8;
     // PDFUtility.drawBoxWithText(pdf,{x:leftMargin,y:startY+1,width:w,height:h,text:`${this.translatedLangText.CLEANING_DETAILS}`,fontSize:10,paddingY:-5,paddingX:3,radius:0});
@@ -727,236 +729,245 @@ export class CleanReportPdfComponent extends UnsubscribeOnDestroyAdapter impleme
 
 
   AddHeaderInfoTable(
-  pdf: jsPDF,
-  pageWidth: number,
-  leftMargin: number,
-  rightMargin: number,
-  startY: number
-): number {
+    pdf: jsPDF,
+    pageWidth: number,
+    leftMargin: number,
+    rightMargin: number,
+    startY: number
+  ): number {
 
-   const lColor = 180;
-    var grayColor=255;
-  const contentWidth = pageWidth - leftMargin - rightMargin;
-  const lineColor = 180;
-  const fontSize = 9;
- var item = this.cleanItem[0];
-  var data: any[][]  = [
-    [
-      {
-        content: `${customerInfo.companyName}`,
-        styles: { fontStyle: 'bold' }
-      },
-      {
-        content: `${item.storing_order_tank?.customer_company?.name||''}`,
-        styles: { fontStyle: 'bold' }
-      }
-    ],
-    [
-       `${this.translatedLangText.GENERATED_BY}: ${this.authService.currentUserName}`,
-       `${this.translatedLangText.HAULIER}: ${item.storing_order_tank?.storing_order?.haulier||''}`
-    ],
-    [
-      `${this.translatedLangText.GENERATED_DATE}: ${ Utility.convertDateToStr(new Date())}`,
-      `${this.translatedLangText.VEHICLE_NO}: ${item.storing_order_tank?.in_gate?.[0]?.vehicle_no||''}`
-    ],
-    [
-      '',
-       `${this.translatedLangText.DRIVER_NAME}: ${item.storing_order_tank?.in_gate?.[0]?.driver_name||''}`
-    ]
-  ];
+    const lColor = 180;
+    var grayColor = 255;
+    const contentWidth = pageWidth - leftMargin - rightMargin;
+    const lineColor = 180;
+    const fontSize = 9;
+    var item = this.cleanItem[0];
+    var data: any[][] = [
+      [
+        {
+          content: `${customerInfo.companyName}`,
+          styles: { fontStyle: 'bold' }
+        },
+        {
+          content: `${item.storing_order_tank?.customer_company?.name || ''}`,
+          styles: { fontStyle: 'bold' }
+        }
+      ],
+      [
+        `${this.translatedLangText.GENERATED_BY}: ${this.authService.currentUserName}`,
+        `${this.translatedLangText.HAULIER}: ${item.storing_order_tank?.storing_order?.haulier || ''}`
+      ],
+      [
+        `${this.translatedLangText.GENERATED_DATE}: ${Utility.convertDateToStr(new Date())}`,
+        `${this.translatedLangText.VEHICLE_NO}: ${item.storing_order_tank?.in_gate?.[0]?.vehicle_no || ''}`
+      ],
+      [
+        '',
+        `${this.translatedLangText.DRIVER_NAME}: ${item.storing_order_tank?.in_gate?.[0]?.driver_name || ''}`
+      ]
+    ];
 
-  var lastTableFinalY =startY;
-  let minHeightHeaderCol = 3;
+    var lastTableFinalY = startY;
+    let minHeightHeaderCol = 3;
     let minHeightBodyCell = 10;
-    let fontSz =9;
-  autoTable(pdf, {
-    startY: startY,
-    body: data,
-    theme: 'plain',
-    tableWidth: contentWidth,
-    margin: { left: leftMargin },
+    let fontSz = 9;
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
-     styles: {
-            cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
-            fontSize: fontSz,
-            minCellHeight: minHeightHeaderCol,
-            lineWidth: 0,
-          },
+    autoTable(pdf, {
+      startY: startY,
+      body: data,
+      theme: 'plain',
+      tableWidth: contentWidth,
+      margin: { left: leftMargin },
 
-    columnStyles: {
-      0: { cellWidth: contentWidth / 2 },
-      1: { cellWidth: contentWidth / 2 }
-    },
+      styles: {
+        cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
+        fontSize: fontSz,
+        minCellHeight: minHeightHeaderCol,
+        lineWidth: 0,
+      },
 
-    didDrawCell: function(data) {
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.05);
-             if ((data.column.index%2) === 0) {
-               pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x,
-                data.cell.y + data.cell.height);
-             }
-            // Draw top line (for every cell in first column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x + data.cell.width,
-                data.cell.y
-              );
-            
-            
-            // Draw bottom line (for every cell in last column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y + data.cell.height,
-                data.cell.x + data.cell.width,
-                data.cell.y + data.cell.height
-              );
-            
-          },
-          
-          didDrawPage: (data: any) => {
-            const pageCount = pdf.getNumberOfPages();
-            lastTableFinalY = data.cursor.y;
-            
-            // Manually draw outer border
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.1);
-            pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
-          },
-  });
+      columnStyles: {
+        0: { cellWidth: contentWidth / 2 },
+        1: { cellWidth: contentWidth / 2 }
+      },
 
-  return (pdf as any).lastAutoTable.finalY;
-}
+      didDrawCell: function (data) {
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.05);
+        if ((data.column.index % 2) === 0) {
+          pdf.line(
+            data.cell.x,
+            data.cell.y,
+            data.cell.x,
+            data.cell.y + data.cell.height);
+        }
+        // Draw top line (for every cell in first column to avoid duplicates)
 
-async AddCleaningStepsTable(
-  pdf: jsPDF,
-  pageWidth: number,
-  leftMargin: number,
-  rightMargin: number,
-  posY: number
-): Promise<number> {
+        pdf.line(
+          data.cell.x,
+          data.cell.y,
+          data.cell.x + data.cell.width,
+          data.cell.y
+        );
 
-  const lColor = 180;
-  const grayColor = 255;
-  const contentWidth = (pageWidth + 2) - leftMargin - rightMargin;
 
-  const minHeightHeaderCol = 3;
-  const minHeightBodyCell = 7;
-  const fontSz = 8;
+        // Draw bottom line (for every cell in last column to avoid duplicates)
 
-  const startY = posY;
-  let lastTableFinalY = posY;
+        pdf.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height
+        );
 
-  const item = this.cleanItem[0];
-  const cm = item.storing_order_tank?.tariff_cleaning?.cleaning_method;
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      didDrawPage: (data: any) => {
+        const pageCount = pdf.getNumberOfPages();
+        lastTableFinalY = data.cursor.y;
 
-  /* ---------- Column styles (3 columns) ---------- */
-  const comStyles: any = {
-    0: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell },
-    1: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell },
-    2: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell },
-  };
+        // Manually draw outer border
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.1);
+        pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
+      },
+    });
 
-  /* ---------- Header styles ---------- */
-  const headStyles: Partial<Styles> = {
-    fillColor: [grayColor, grayColor, grayColor],
-    textColor: 0,
-    fontStyle: 'bold',
-    halign: 'center',
-    valign: 'middle',
-    lineColor: [lColor, lColor, lColor],
-    lineWidth: 0
-  };
+    return (pdf as any).lastAutoTable.finalY;
+  }
 
-  /* ---------- Build table data (3 cols x 4 rows, column-wise) ---------- */
-  const rows = 3;
-  const cols = 3;
+  async AddCleaningStepsTable(
+    pdf: jsPDF,
+    pageWidth: number,
+    leftMargin: number,
+    rightMargin: number,
+    posY: number
+  ): Promise<number> {
 
-  const data: string[][] = Array.from({ length: rows }, () =>
-    Array(cols).fill('')
-  );
+    const lColor = 180;
+    const grayColor = 255;
+    const contentWidth = (pageWidth + 2) - leftMargin - rightMargin;
 
-  cm.cleaning_method_formula
-    .filter((x: any) => x.delete_dt==0||x.delete_dt==null)
-    .sort((a: any, b: any) => a.sequence - b.sequence)
-    .slice(0, rows * cols)
-    .forEach((element: any, index: number) => {
+    const minHeightHeaderCol = 3;
+    const minHeightBodyCell = 7;
+    const fontSz = 8;
 
-      const rowIndex = index % rows;
-      const colIndex = Math.floor(index / rows);
+    const startY = posY;
+    let lastTableFinalY = posY;
 
-      const cnt =
-        `- ${element.cleaning_formula?.description}  ` +
-        `${element.cleaning_formula?.duration} ${this.translatedLangText.MINUTES}`;
+    const item = this.cleanItem[0];
+    const cm = item.storing_order_tank?.tariff_cleaning?.cleaning_method;
 
-      if (colIndex < cols) {
-        data[rowIndex][colIndex] = cnt;
+    /* ---------- Column styles (3 columns) ---------- */
+    const comStyles: any = {
+      0: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell },
+      1: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell },
+      2: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell },
+    };
+
+    /* ---------- Header styles ---------- */
+    const headStyles: Partial<Styles> = {
+      fillColor: [grayColor, grayColor, grayColor],
+      textColor: 0,
+      fontStyle: 'bold',
+      halign: 'center',
+      valign: 'middle',
+      lineColor: [lColor, lColor, lColor],
+      lineWidth: 0
+    };
+
+    /* ---------- Build table data (3 cols x 4 rows, column-wise) ---------- */
+    const rows = 3;
+    const cols = 3;
+
+    const data: string[][] = Array.from({ length: rows }, () =>
+      Array(cols).fill('')
+    );
+
+    cm.cleaning_method_formula
+      .filter((x: any) => x.delete_dt == 0 || x.delete_dt == null)
+      .sort((a: any, b: any) => a.sequence - b.sequence)
+      .slice(0, rows * cols)
+      .forEach((element: any, index: number) => {
+
+        const rowIndex = index % rows;
+        const colIndex = Math.floor(index / rows);
+
+        const cnt =
+          `- ${element.cleaning_formula?.description}  ` +
+          `${element.cleaning_formula?.duration} ${this.translatedLangText.MINUTES}`;
+
+        if (colIndex < cols) {
+          data[rowIndex][colIndex] = cnt;
+        }
+      });
+
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
+    /* ---------- AutoTable ---------- */
+    autoTable(pdf, {
+      body: data,
+      startY: startY,
+      theme: 'grid',
+      margin: { left: leftMargin },
+      tableWidth: contentWidth,
+
+      styles: {
+        cellPadding: { left: 1, right: 1, top: 1, bottom: 1 },
+        fontSize: fontSz,
+        minCellHeight: minHeightHeaderCol,
+        lineWidth: 0,
+        lineColor: [255, 255, 255],
+      },
+
+      headStyles: headStyles,
+      columnStyles: comStyles,
+
+      bodyStyles: {
+        fillColor: [255, 255, 255],
+        halign: 'left',
+        valign: 'middle',
+        lineWidth: 0
+      },
+
+
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      didDrawPage: (data: any) => {
+        lastTableFinalY = data.cursor.y;
+
+        // // outer border
+        // pdf.setDrawColor(lColor, lColor, lColor);
+        // pdf.setLineWidth(0.1);
+        // pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
       }
     });
 
-  /* ---------- AutoTable ---------- */
-  autoTable(pdf, {
-    body: data,
-    startY: startY,
-    theme: 'grid',
-    margin: { left: leftMargin },
-    tableWidth: contentWidth,
+    return lastTableFinalY;
+  }
 
-    styles: {
-      cellPadding: { left: 1, right: 1, top: 1, bottom: 1 },
-      fontSize: fontSz,
-      minCellHeight: minHeightHeaderCol,
-      lineWidth: 0,
-      lineColor: [255, 255, 255],
-    },
-
-    headStyles: headStyles,
-    columnStyles: comStyles,
-
-    bodyStyles: {
-      fillColor: [255, 255, 255],
-      halign: 'left',
-      valign: 'middle',
-      lineWidth: 0
-    },
-
-    
-
-    didDrawPage: (data: any) => {
-      lastTableFinalY = data.cursor.y;
-
-      // // outer border
-      // pdf.setDrawColor(lColor, lColor, lColor);
-      // pdf.setLineWidth(0.1);
-      // pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
-    }
-  });
-
-  return lastTableFinalY;
-}
-
- async AddCleaningDetailsTable(pdf: jsPDF, pageWidth: number, leftMargin: number, rightMargin: number,posY:number):Promise<number>
-  {
+  async AddCleaningDetailsTable(pdf: jsPDF, pageWidth: number, leftMargin: number, rightMargin: number, posY: number): Promise<number> {
 
     const lColor = 180;
-    var grayColor=255;
-     const contentWidth = (pageWidth+2) - leftMargin - rightMargin;
-     let minHeightHeaderCol = 3;
+    var grayColor = 255;
+    const contentWidth = (pageWidth + 2) - leftMargin - rightMargin;
+    let minHeightHeaderCol = 3;
     let minHeightBodyCell = 7;
     let fontSz = 9;
     //  let lastTableFinalY = posY;
 
-    let startY = posY ; // Start table 20mm below the customer name
+    let startY = posY; // Start table 20mm below the customer name
     var item = this.cleanItem[0];
     var cc = item.storing_order_tank?.storing_order?.customer_company;
-    
-    
-     const comStyles: any = {
+
+
+    const comStyles: any = {
       // Set columns 0 to 16 to be center aligned
       0: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '50%' },
       1: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '10%' },
@@ -964,7 +975,7 @@ async AddCleaningStepsTable(
       3: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '30%' },
     };
 
-    
+
     // Define headStyles with valid fontStyle
     const headStyles: Partial<Styles> = {
       fillColor: [grayColor, grayColor, grayColor], // Background color
@@ -973,16 +984,16 @@ async AddCleaningStepsTable(
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: [lColor, lColor, lColor],
-       lineWidth: 0
+      lineWidth: 0
     };
 
-    
+
     var data: any[][] = [
       [
         { content: `${this.translatedLangText.CLEANING_PROCEDURE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${item?.storing_order_tank?.tariff_cleaning?.cleaning_method?.description}` },
         { content: `${this.translatedLangText.CLEANING_DATE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
-        { content: `${this.displayDateTime(item?.job_order?.start_dt)||"-"}` }
+        { content: `${this.displayDateTime(item?.job_order?.start_dt) || "-"}` }
       ],
       [
         { content: `${this.translatedLangText.CLEANED_BY}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
@@ -992,102 +1003,106 @@ async AddCleaningStepsTable(
       ]
     ];
 
-     var offhireCodeHeight=49;
-     var lastTableFinalY =posY;
+    var offhireCodeHeight = 49;
+    var lastTableFinalY = posY;
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
-     autoTable(pdf, {
-  body: data,
-  startY: startY,
-  theme: 'grid',
-  margin: { left: leftMargin },
-  styles: {
-    cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
-    fontSize: fontSz,
-    minCellHeight: minHeightHeaderCol,
-    lineWidth: 0, // Set all lines to 0 width
-    lineColor: [255, 255, 255], // Make lines invisible
-  },
-  headStyles: headStyles,
-  tableWidth: contentWidth,
-  columnStyles: {
-    0: { cellWidth: 35, lineWidth: 0 },
-    1: { cellWidth: 61, lineWidth: 0 },
-    2: { cellWidth: 35, lineWidth: 0 },
-    3: { cellWidth: 61, lineWidth: 0 }
-  },
-  bodyStyles: {
-    fillColor: [255, 255, 255],
-    halign: 'left',
-    valign: 'middle',
-    lineWidth: 0 // Ensure body cells have no lines
-  },
-    didDrawCell: function(data) {
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.1);
-            
-             if ((data.column.index%2) === 0) {
-               pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x,
-                data.cell.y + data.cell.height);
-             }
-            // Draw top line (for every cell in first column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x + data.cell.width,
-                data.cell.y
-              );
-            
-            
-            // Draw bottom line (for every cell in last column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y + data.cell.height,
-                data.cell.x + data.cell.width,
-                data.cell.y + data.cell.height
-              );
-            
-          },
-  // Add didDrawPage to manually draw outer border
-  didDrawPage: (data: any) => {
-    const pageCount = pdf.getNumberOfPages();
-    lastTableFinalY = data.cursor.y;
-    
-    // Manually draw outer border
-    pdf.setDrawColor(lColor, lColor, lColor);
-    pdf.setLineWidth(0.1);
-    pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
-  },
-});
+    autoTable(pdf, {
+      body: data,
+      startY: startY,
+      theme: 'grid',
+      margin: { left: leftMargin },
+      styles: {
+        cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
+        fontSize: fontSz,
+        minCellHeight: minHeightHeaderCol,
+        lineWidth: 0, // Set all lines to 0 width
+        lineColor: [255, 255, 255], // Make lines invisible
+      },
+      headStyles: headStyles,
+      tableWidth: contentWidth,
+      columnStyles: {
+        0: { cellWidth: 35, lineWidth: 0 },
+        1: { cellWidth: 61, lineWidth: 0 },
+        2: { cellWidth: 35, lineWidth: 0 },
+        3: { cellWidth: 61, lineWidth: 0 }
+      },
+      bodyStyles: {
+        fillColor: [255, 255, 255],
+        halign: 'left',
+        valign: 'middle',
+        lineWidth: 0 // Ensure body cells have no lines
+      },
+      didDrawCell: function (data) {
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.1);
 
-   
-  
-     return lastTableFinalY;
+        if ((data.column.index % 2) === 0) {
+          pdf.line(
+            data.cell.x,
+            data.cell.y,
+            data.cell.x,
+            data.cell.y + data.cell.height);
+        }
+        // Draw top line (for every cell in first column to avoid duplicates)
+
+        pdf.line(
+          data.cell.x,
+          data.cell.y,
+          data.cell.x + data.cell.width,
+          data.cell.y
+        );
+
+
+        // Draw bottom line (for every cell in last column to avoid duplicates)
+
+        pdf.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height
+        );
+
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      // Add didDrawPage to manually draw outer border
+      didDrawPage: (data: any) => {
+        const pageCount = pdf.getNumberOfPages();
+        lastTableFinalY = data.cursor.y;
+
+        // Manually draw outer border
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.1);
+        pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
+      },
+    });
+
+
+
+    return lastTableFinalY;
 
   }
 
 
-  async AddCustomerInfoTable_r1(pdf: jsPDF, pageWidth: number, leftMargin: number, rightMargin: number,posY:number):Promise<number>
-  {
+  async AddCustomerInfoTable_r1(pdf: jsPDF, pageWidth: number, leftMargin: number, rightMargin: number, posY: number): Promise<number> {
 
     const lColor = 180;
-    var grayColor=255;
-     const contentWidth = (pageWidth+2) - leftMargin - rightMargin;
-     let minHeightHeaderCol = 3;
+    var grayColor = 255;
+    const contentWidth = (pageWidth + 2) - leftMargin - rightMargin;
+    let minHeightHeaderCol = 3;
     let minHeightBodyCell = 7;
     let fontSz = 9;
     //  let lastTableFinalY = posY;
 
-    let startY = posY ; // Start table 20mm below the customer name
+    let startY = posY; // Start table 20mm below the customer name
     var item = this.cleanItem[0];
     var cc = item.storing_order_tank?.storing_order?.customer_company;
-    
-    
-     const comStyles: any = {
+
+
+    const comStyles: any = {
       // Set columns 0 to 16 to be center aligned
       0: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '50%' },
       1: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '10%' },
@@ -1095,7 +1110,7 @@ async AddCleaningStepsTable(
       3: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '30%' },
     };
 
-    
+
     // Define headStyles with valid fontStyle
     const headStyles: Partial<Styles> = {
       fillColor: [grayColor, grayColor, grayColor], // Background color
@@ -1104,122 +1119,125 @@ async AddCleaningStepsTable(
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: [lColor, lColor, lColor],
-       lineWidth: 0.1
+      lineWidth: 0.1
     };
 
-    
+
     var data: any[][] = [
       [
         { content: `${this.translatedLangText.CUSTOMER}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${item?.storing_order_tank?.storing_order?.customer_company?.name}` },
-       { content: `${this.translatedLangText.EIR_DATE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
+        { content: `${this.translatedLangText.EIR_DATE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${this.displayDate(item?.storing_order_tank?.in_gate?.[0]?.eir_dt)}` }
       ],
       [
         { content: `${this.translatedLangText.TANK_NO}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${item?.storing_order_tank?.tank_no}` },
-         { content: `${this.translatedLangText.COMPLETION_DATE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
+        { content: `${this.translatedLangText.COMPLETION_DATE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${this.displayDate(item?.complete_dt) || "-"}` }
       ],
       [
         { content: `${this.translatedLangText.CARGO_NAME}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${item?.storing_order_tank?.tariff_cleaning?.cargo}`, colSpan: 3 },
       ]
-     
+
     ];
 
-     var offhireCodeHeight=49;
-     var lastTableFinalY =posY;
+    var offhireCodeHeight = 49;
+    var lastTableFinalY = posY;
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
-      autoTable(pdf, {
-          body: data,
-          startY: startY,
-          theme: 'plain',
-          margin: { left: leftMargin },
-          styles: {
-            cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
-            fontSize: fontSz,
-            minCellHeight: minHeightHeaderCol,
-            lineWidth: 0,
-          },
-          headStyles: headStyles,
-          tableWidth: contentWidth,
-          columnStyles: {
-            0: { cellWidth: 35, lineWidth: 0 },
-            1: { cellWidth: 61, lineWidth: 0 },
-            2: { cellWidth: 35, lineWidth: 0 },
-            3: { cellWidth: 61, lineWidth: 0 }
-          },
-          bodyStyles: {
-            fillColor: [255, 255, 255],
-            halign: 'left',
-            valign: 'middle',
-            lineWidth: 0
-          },
-          // Draw both top and bottom lines for each cell
-          didDrawCell: function(data) {
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.05);
-             if ((data.column.index%2) === 0) {
-               pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x,
-                data.cell.y + data.cell.height);
-             }
-            // Draw top line (for every cell in first column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x + data.cell.width,
-                data.cell.y
-              );
-            
-            
-            // Draw bottom line (for every cell in last column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y + data.cell.height,
-                data.cell.x + data.cell.width,
-                data.cell.y + data.cell.height
-              );
-            
-          },
-          
-          didDrawPage: (data: any) => {
-            const pageCount = pdf.getNumberOfPages();
-            lastTableFinalY = data.cursor.y;
-            
-            // Manually draw outer border
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.1);
-            pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
-          },
-        });
-  
-     return lastTableFinalY;
+    autoTable(pdf, {
+      body: data,
+      startY: startY,
+      theme: 'plain',
+      margin: { left: leftMargin },
+      styles: {
+        cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
+        fontSize: fontSz,
+        minCellHeight: minHeightHeaderCol,
+        lineWidth: 0,
+      },
+      headStyles: headStyles,
+      tableWidth: contentWidth,
+      columnStyles: {
+        0: { cellWidth: 35, lineWidth: 0 },
+        1: { cellWidth: 61, lineWidth: 0 },
+        2: { cellWidth: 35, lineWidth: 0 },
+        3: { cellWidth: 61, lineWidth: 0 }
+      },
+      bodyStyles: {
+        fillColor: [255, 255, 255],
+        halign: 'left',
+        valign: 'middle',
+        lineWidth: 0
+      },
+      // Draw both top and bottom lines for each cell
+      didDrawCell: function (data) {
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.05);
+        if ((data.column.index % 2) === 0) {
+          pdf.line(
+            data.cell.x,
+            data.cell.y,
+            data.cell.x,
+            data.cell.y + data.cell.height);
+        }
+        // Draw top line (for every cell in first column to avoid duplicates)
+
+        pdf.line(
+          data.cell.x,
+          data.cell.y,
+          data.cell.x + data.cell.width,
+          data.cell.y
+        );
+
+
+        // Draw bottom line (for every cell in last column to avoid duplicates)
+
+        pdf.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height
+        );
+
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+      didDrawPage: (data: any) => {
+        const pageCount = pdf.getNumberOfPages();
+        lastTableFinalY = data.cursor.y;
+
+        // Manually draw outer border
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.1);
+        pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
+      },
+    });
+
+    return lastTableFinalY;
 
   }
 
-  async AddCustomerInfoTable(pdf: jsPDF, pageWidth: number, leftMargin: number, rightMargin: number,posY:number):Promise<number>
-  {
+  async AddCustomerInfoTable(pdf: jsPDF, pageWidth: number, leftMargin: number, rightMargin: number, posY: number): Promise<number> {
 
     const lColor = 180;
-    var grayColor=255;
-     const contentWidth = (pageWidth+2) - leftMargin - rightMargin;
-     let minHeightHeaderCol = 3;
+    var grayColor = 255;
+    const contentWidth = (pageWidth + 2) - leftMargin - rightMargin;
+    let minHeightHeaderCol = 3;
     let minHeightBodyCell = 7;
     let fontSz = 9;
     //  let lastTableFinalY = posY;
 
-    let startY = posY ; // Start table 20mm below the customer name
+    let startY = posY; // Start table 20mm below the customer name
     var item = this.cleanItem[0];
     var cc = item.storing_order_tank?.storing_order?.customer_company;
-    
-    
-     const comStyles: any = {
+
+
+    const comStyles: any = {
       // Set columns 0 to 16 to be center aligned
       0: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '50%' },
       1: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '10%' },
@@ -1227,7 +1245,7 @@ async AddCleaningStepsTable(
       3: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '30%' },
     };
 
-    
+
     // Define headStyles with valid fontStyle
     const headStyles: Partial<Styles> = {
       fillColor: [grayColor, grayColor, grayColor], // Background color
@@ -1236,10 +1254,10 @@ async AddCleaningStepsTable(
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: [lColor, lColor, lColor],
-       lineWidth: 0.1
+      lineWidth: 0.1
     };
 
-    
+
     var data: any[][] = [
       [
         { content: `${this.translatedLangText.CUSTOMER}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
@@ -1273,140 +1291,145 @@ async AddCleaningStepsTable(
       ],
     ];
 
-     var offhireCodeHeight=49;
-     var lastTableFinalY =posY;
+    var offhireCodeHeight = 49;
+    var lastTableFinalY = posY;
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
-      autoTable(pdf, {
-          body: data,
-          startY: startY,
-          theme: 'plain',
-          margin: { left: leftMargin },
-          styles: {
-            cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
-            fontSize: fontSz,
-            minCellHeight: minHeightHeaderCol,
-            lineWidth: 0,
-          },
-          headStyles: headStyles,
-          tableWidth: contentWidth,
-          columnStyles: {
-            0: { cellWidth: 35, lineWidth: 0 },
-            1: { cellWidth: 61, lineWidth: 0 },
-            2: { cellWidth: 35, lineWidth: 0 },
-            3: { cellWidth: 61, lineWidth: 0 }
-          },
-          bodyStyles: {
-            fillColor: [255, 255, 255],
-            halign: 'left',
-            valign: 'middle',
-            lineWidth: 0
-          },
-          // Draw both top and bottom lines for each cell
-          didDrawCell: function(data) {
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.05);
-             if ((data.column.index%2) === 0) {
-               pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x,
-                data.cell.y + data.cell.height);
-             }
-            // Draw top line (for every cell in first column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y,
-                data.cell.x + data.cell.width,
-                data.cell.y
-              );
-            
-            
-            // Draw bottom line (for every cell in last column to avoid duplicates)
-            
-              pdf.line(
-                data.cell.x,
-                data.cell.y + data.cell.height,
-                data.cell.x + data.cell.width,
-                data.cell.y + data.cell.height
-              );
-            
-          },
-          
-          didDrawPage: (data: any) => {
-            const pageCount = pdf.getNumberOfPages();
-            lastTableFinalY = data.cursor.y;
-            
-            // Manually draw outer border
-            pdf.setDrawColor(lColor, lColor, lColor);
-            pdf.setLineWidth(0.1);
-            pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
-          },
-        });
-  
-     return lastTableFinalY;
+    autoTable(pdf, {
+      body: data,
+      startY: startY,
+      theme: 'plain',
+      margin: { left: leftMargin },
+      styles: {
+        cellPadding: { left: 2, right: 2, top: 2, bottom: 2 },
+        fontSize: fontSz,
+        minCellHeight: minHeightHeaderCol,
+        lineWidth: 0,
+      },
+      headStyles: headStyles,
+      tableWidth: contentWidth,
+      columnStyles: {
+        0: { cellWidth: 35, lineWidth: 0 },
+        1: { cellWidth: 61, lineWidth: 0 },
+        2: { cellWidth: 35, lineWidth: 0 },
+        3: { cellWidth: 61, lineWidth: 0 }
+      },
+      bodyStyles: {
+        fillColor: [255, 255, 255],
+        halign: 'left',
+        valign: 'middle',
+        lineWidth: 0
+      },
+      // Draw both top and bottom lines for each cell
+      didDrawCell: function (data) {
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.05);
+        if ((data.column.index % 2) === 0) {
+          pdf.line(
+            data.cell.x,
+            data.cell.y,
+            data.cell.x,
+            data.cell.y + data.cell.height);
+        }
+        // Draw top line (for every cell in first column to avoid duplicates)
+
+        pdf.line(
+          data.cell.x,
+          data.cell.y,
+          data.cell.x + data.cell.width,
+          data.cell.y
+        );
+
+
+        // Draw bottom line (for every cell in last column to avoid duplicates)
+
+        pdf.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height
+        );
+
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+
+      didDrawPage: (data: any) => {
+        const pageCount = pdf.getNumberOfPages();
+        lastTableFinalY = data.cursor.y;
+
+        // Manually draw outer border
+        pdf.setDrawColor(lColor, lColor, lColor);
+        pdf.setLineWidth(0.1);
+        pdf.rect(leftMargin, startY, contentWidth, lastTableFinalY - startY);
+      },
+    });
+
+    return lastTableFinalY;
 
   }
 
- AddCleanlinessComments(
-  doc: jsPDF,
-  blocks: cleanlinessReportTextBlock[],
-  data: any = {},
-  startY: number = 20
-) {
-  let currentY = startY;
+  AddCleanlinessComments(
+    doc: jsPDF,
+    blocks: cleanlinessReportTextBlock[],
+    data: any = {},
+    startY: number = 20
+  ) {
+    let currentY = startY;
 
-  const marginX = 10;
-  let currentX = marginX;
+    const marginX = 10;
+    let currentX = marginX;
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const usableWidth = pageWidth - marginX * 2;
-  const lineHeight = 5.5;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const usableWidth = pageWidth - marginX * 2;
+    const lineHeight = 5.5;
 
-  const getTextWidth = (text: string, fontSize: number) =>
-    doc.getStringUnitWidth(text) * fontSize / doc.internal.scaleFactor;
+    const getTextWidth = (text: string, fontSize: number) =>
+      doc.getStringUnitWidth(text) * fontSize / doc.internal.scaleFactor;
 
-  blocks.forEach(block => {
+    blocks.forEach(block => {
 
-    /* ---------- HORIZONTAL LINE ---------- */
-    if (block.type === 'line') {
+      /* ---------- HORIZONTAL LINE ---------- */
+      if (block.type === 'line') {
+        currentY += block.marginTop || 0;
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(block.style?.lineWidth || 0.3);
+        doc.line(marginX, currentY, pageWidth - marginX, currentY);
+
+        currentY += lineHeight;
+        currentX = marginX;
+        return;
+      }
+
+      if (!block.text) return;
+
+      /* ---------- TEXT RESOLUTION ---------- */
+      const text =
+        typeof block.text === 'function'
+          ? block.text(data)
+          : block.text;
+
+      const font = block.style?.font || 'normal';
+      const size = block.style?.size || 11;
+      const align = block.style?.align || 'left';
+      const underline = block.style?.underline || false;
+      const fontFamily = 'helvetica';
+      doc.setFont(fontFamily, font);
+      doc.setFontSize(size);
+
+      /* ---------- NEW PARAGRAPH ---------- */
       currentY += block.marginTop || 0;
+      if (!block.inline) {
+        // currentY += block.marginTop || 0;
+        currentX = marginX;
 
-      doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth(block.style?.lineWidth || 0.3);
-      doc.line(marginX, currentY, pageWidth - marginX, currentY);
-
-      currentY += lineHeight;
-      currentX = marginX;
-      return;
-    }
-
-    if (!block.text) return;
-
-    /* ---------- TEXT RESOLUTION ---------- */
-    const text =
-      typeof block.text === 'function'
-        ? block.text(data)
-        : block.text;
-
-    const font = block.style?.font || 'normal';
-    const size = block.style?.size || 11;
-    const align = block.style?.align || 'left';
-     const underline = block.style?.underline || false;
-    const fontFamily=  'helvetica';
-    doc.setFont(fontFamily, font);
-    doc.setFontSize(size);
-
-   /* ---------- NEW PARAGRAPH ---------- */
-    currentY += block.marginTop || 0;
-    if (!block.inline) {
-      // currentY += block.marginTop || 0;
-      currentX = marginX;
-
-      const lines = doc.splitTextToSize(text, usableWidth);
-      if (align === 'center' || align === 'right') {
+        const lines = doc.splitTextToSize(text, usableWidth);
+        if (align === 'center' || align === 'right') {
           // Calculate X for each line individually
-          lines.forEach((line:any, index:number) => {
+          lines.forEach((line: any, index: number) => {
             const textWidth = doc.getStringUnitWidth(line) * size / doc.internal.scaleFactor;
             let lineX = marginX;
             if (align === 'center') lineX = marginX + (usableWidth - textWidth) / 2;
@@ -1419,213 +1442,213 @@ async AddCleaningStepsTable(
           // Left align (default)
           doc.text(lines, currentX, currentY);
         }
-      // this.drawTextAligned(doc,text, currentY, align, size,marginX,usableWidth,lineHeight);
-      //  if(align === 'center')
-      //   { 
-      //      currentX= (usableWidth - doc.getStringUnitWidth(lines) * size / doc.internal.scaleFactor) / 2
-      //   }
-       
-      //  doc.text(lines, currentX, currentY, { align });
+        // this.drawTextAligned(doc,text, currentY, align, size,marginX,usableWidth,lineHeight);
+        //  if(align === 'center')
+        //   { 
+        //      currentX= (usableWidth - doc.getStringUnitWidth(lines) * size / doc.internal.scaleFactor) / 2
+        //   }
 
-      const textWidth =
-      doc.getStringUnitWidth(text) * size / doc.internal.scaleFactor;
+        //  doc.text(lines, currentX, currentY, { align });
 
-    if (underline) {
-      doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth( 0.3);
-      const y = currentY + 1; // slightly below text
-      doc.line(currentX, y, currentX + textWidth, y);
-    }
+        const textWidth =
+          doc.getStringUnitWidth(text) * size / doc.internal.scaleFactor;
 
-      currentY += lines.length * (lineHeight);
-      return;
-    }
+        if (underline) {
+          doc.setDrawColor(0, 0, 0);
+          doc.setLineWidth(0.3);
+          const y = currentY + 1; // slightly below text
+          doc.line(currentX, y, currentX + textWidth, y);
+        }
 
-    /* ---------- INLINE TEXT (NO WRAP) ---------- */
-    // currentY += block.marginTop || 0;
-    if(block.marginTop){
-        currentX = marginX;
-    }
-    // this.drawTextAligned(doc,text, currentY, align, size,marginX,usableWidth,lineHeight);
-     doc.text(text, currentX, currentY);
-
-    const textWidth =
-      doc.getStringUnitWidth(text) * size / doc.internal.scaleFactor;
-
-    if (underline) {
-      doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth( 0.3);
-      const y = currentY + 2; // slightly below text
-      doc.line(currentX, y, currentX + textWidth, y);
-    }
-
-    currentX += textWidth+1 ;
-  });
-
-  return currentY;
-}
-
-
-
-
-   AddCleanlinessComments1(  doc: jsPDF,  blocks: cleanlinessReportTextBlock[],  data: any = {},  startY: number = 20) {
-  let currentY = startY;
-
-  const marginX = 10;
-  let currentX = marginX;
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const usableWidth = pageWidth - marginX * 2;
-  const lineHeight = 5.5;
-  const getTextWidth = (text: string, fontSize: number) =>
-    doc.getStringUnitWidth(text) * fontSize / doc.internal.scaleFactor;
-
-
-  blocks.forEach(block => {
-
-    /* ---------- HORIZONTAL LINE ---------- */
-    if (block.type === 'line') {
-      currentY += block.marginTop || 0;
-       doc.setDrawColor(0, 0, 0); 
-      doc.setLineWidth(block.style?.lineWidth || 0.3);
-      doc.line(marginX, currentY, pageWidth - marginX, currentY);
-
-       currentY += lineHeight;
-      currentX = marginX;
-      return;
-    }
-
-    if (!block.text) {
-      return;
-    }
-
-    /* ---------- TEXT RESOLUTION ---------- */
-    const text =
-      typeof block.text === 'function'
-        ? block.text(data)
-        : block.text;
-
-    const font = block.style?.font || 'normal';
-    const size = block.style?.size || 11;
-    const align = block.style?.align || 'left';
-
-    doc.setFont('helvetica', font);
-    doc.setFontSize(size);
-
-    /* ---------- NEW PARAGRAPH ---------- */
-    if (!block.inline) {
-      currentY += block.marginTop || 0;
-      currentX = marginX;
-
-      const lines = doc.splitTextToSize(text, usableWidth);
-      doc.text(lines, marginX, currentY, { align });
-
-       currentY += lines.length * (lineHeight);
-      return;
-    }
-
-   const words = text.split(' ');
-
-    words.forEach((word, index) => {
-      const token = index === 0 ? word : ' ' + word;
-      const tokenWidth = getTextWidth(token, size);
-
-      // auto wrap
-      if (currentX + tokenWidth > marginX + usableWidth) {
-        currentY += lineHeight;
-        currentX = marginX;
+        currentY += lines.length * (lineHeight);
+        return;
       }
 
-      doc.text(token, currentX, currentY);
-      currentX += tokenWidth;
+      /* ---------- INLINE TEXT (NO WRAP) ---------- */
+      // currentY += block.marginTop || 0;
+      if (block.marginTop) {
+        currentX = marginX;
+      }
+      // this.drawTextAligned(doc,text, currentY, align, size,marginX,usableWidth,lineHeight);
+      doc.text(text, currentX, currentY);
+
+      const textWidth =
+        doc.getStringUnitWidth(text) * size / doc.internal.scaleFactor;
+
+      if (underline) {
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.3);
+        const y = currentY + 2; // slightly below text
+        doc.line(currentX, y, currentX + textWidth, y);
+      }
+
+      currentX += textWidth + 1;
     });
-  });
 
-  return currentY;
-}
-
-
-formatDateToString(date: Date): string {
-  const pad = (n: number) => n.toString().padStart(2, '0');
-
-  let hours = date.getHours();
-  const minutes = pad(date.getMinutes());
-  const seconds = pad(date.getSeconds());
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12;
-  hours = hours ? hours : 12; // the hour '0' should be '12'
-  const day = pad(date.getDate());
-  const month = pad(date.getMonth() + 1); // months are 0-based
-  const year = date.getFullYear();
-
-  return `${day}/${month}/${year} ${pad(hours)}:${minutes}:${seconds} ${ampm}`;
-}
-
- drawTextAligned(doc: jsPDF, text: string | string[], y: number, align: 'left' | 'center' | 'right', 
-  fontSize: number,marginX:number,usableWidth:number,lineHeight:number) {
-   const lines = Array.isArray(text) ? text : [text];
-
-  lines.forEach((line, index) => {
-    const textWidth = doc.getStringUnitWidth(line) * fontSize / doc.internal.scaleFactor;
-    let x = marginX;
-
-    if (align === 'center') x = marginX + (usableWidth - textWidth) / 2;
-    if (align === 'right') x = marginX + (usableWidth - textWidth);
-
-    doc.text(line, x, y + index * lineHeight);
-  });
-}
-
-addStyledTextArrayRTL(
-  doc: jsPDF,
-  items: {
-    text: string;
-    fontSize?: number;
-    fontName?: string;
-    fontStyle?: 'normal' | 'bold' | 'italic' | 'bolditalic';
-    textColor?: [number, number, number];
-    underline?: boolean;
-  }[],
-  y: number,
-  marginRight: number = 20
-): number {
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  let currentX = pageWidth - marginRight;
-
-  // Loop in reverse (RTL)
-  for (let i = items.length - 1; i >= 0; i--) {
-
-    const item = items[i];
-
-    const fontSize = item.fontSize ?? 12;
-    const fontName = item.fontName ?? 'helvetica';
-    const fontStyle = item.fontStyle ?? 'normal';
-    const textColor = item.textColor ?? [0, 0, 0];
-    const underline = item.underline ?? false;
-
-    doc.setFont(fontName, fontStyle);
-    doc.setFontSize(fontSize);
-    doc.setTextColor(...textColor);
-
-    const textWidth = doc.getTextWidth(item.text);
-
-    // Move left
-    currentX -= textWidth;
-
-    // Draw text
-    doc.text(item.text, currentX, y);
-
-    // Underline if needed
-    if (underline) {
-      const underlineY = y + 2;
-      doc.setLineWidth(0.5);
-      doc.line(currentX, underlineY, currentX + textWidth, underlineY);
-    }
+    return currentY;
   }
 
-  return y + 8;
-}
+
+
+
+  AddCleanlinessComments1(doc: jsPDF, blocks: cleanlinessReportTextBlock[], data: any = {}, startY: number = 20) {
+    let currentY = startY;
+
+    const marginX = 10;
+    let currentX = marginX;
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const usableWidth = pageWidth - marginX * 2;
+    const lineHeight = 5.5;
+    const getTextWidth = (text: string, fontSize: number) =>
+      doc.getStringUnitWidth(text) * fontSize / doc.internal.scaleFactor;
+
+
+    blocks.forEach(block => {
+
+      /* ---------- HORIZONTAL LINE ---------- */
+      if (block.type === 'line') {
+        currentY += block.marginTop || 0;
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(block.style?.lineWidth || 0.3);
+        doc.line(marginX, currentY, pageWidth - marginX, currentY);
+
+        currentY += lineHeight;
+        currentX = marginX;
+        return;
+      }
+
+      if (!block.text) {
+        return;
+      }
+
+      /* ---------- TEXT RESOLUTION ---------- */
+      const text =
+        typeof block.text === 'function'
+          ? block.text(data)
+          : block.text;
+
+      const font = block.style?.font || 'normal';
+      const size = block.style?.size || 11;
+      const align = block.style?.align || 'left';
+
+      doc.setFont('helvetica', font);
+      doc.setFontSize(size);
+
+      /* ---------- NEW PARAGRAPH ---------- */
+      if (!block.inline) {
+        currentY += block.marginTop || 0;
+        currentX = marginX;
+
+        const lines = doc.splitTextToSize(text, usableWidth);
+        doc.text(lines, marginX, currentY, { align });
+
+        currentY += lines.length * (lineHeight);
+        return;
+      }
+
+      const words = text.split(' ');
+
+      words.forEach((word, index) => {
+        const token = index === 0 ? word : ' ' + word;
+        const tokenWidth = getTextWidth(token, size);
+
+        // auto wrap
+        if (currentX + tokenWidth > marginX + usableWidth) {
+          currentY += lineHeight;
+          currentX = marginX;
+        }
+
+        doc.text(token, currentX, currentY);
+        currentX += tokenWidth;
+      });
+    });
+
+    return currentY;
+  }
+
+
+  formatDateToString(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+
+    let hours = date.getHours();
+    const minutes = pad(date.getMinutes());
+    const seconds = pad(date.getSeconds());
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // the hour '0' should be '12'
+    const day = pad(date.getDate());
+    const month = pad(date.getMonth() + 1); // months are 0-based
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year} ${pad(hours)}:${minutes}:${seconds} ${ampm}`;
+  }
+
+  drawTextAligned(doc: jsPDF, text: string | string[], y: number, align: 'left' | 'center' | 'right',
+    fontSize: number, marginX: number, usableWidth: number, lineHeight: number) {
+    const lines = Array.isArray(text) ? text : [text];
+
+    lines.forEach((line, index) => {
+      const textWidth = doc.getStringUnitWidth(line) * fontSize / doc.internal.scaleFactor;
+      let x = marginX;
+
+      if (align === 'center') x = marginX + (usableWidth - textWidth) / 2;
+      if (align === 'right') x = marginX + (usableWidth - textWidth);
+
+      doc.text(line, x, y + index * lineHeight);
+    });
+  }
+
+  addStyledTextArrayRTL(
+    doc: jsPDF,
+    items: {
+      text: string;
+      fontSize?: number;
+      fontName?: string;
+      fontStyle?: 'normal' | 'bold' | 'italic' | 'bolditalic';
+      textColor?: [number, number, number];
+      underline?: boolean;
+    }[],
+    y: number,
+    marginRight: number = 20
+  ): number {
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let currentX = pageWidth - marginRight;
+
+    // Loop in reverse (RTL)
+    for (let i = items.length - 1; i >= 0; i--) {
+
+      const item = items[i];
+
+      const fontSize = item.fontSize ?? 12;
+      const fontName = item.fontName ?? 'helvetica';
+      const fontStyle = item.fontStyle ?? 'normal';
+      const textColor = item.textColor ?? [0, 0, 0];
+      const underline = item.underline ?? false;
+
+      doc.setFont(fontName, fontStyle);
+      doc.setFontSize(fontSize);
+      doc.setTextColor(...textColor);
+
+      const textWidth = doc.getTextWidth(item.text);
+
+      // Move left
+      currentX -= textWidth;
+
+      // Draw text
+      doc.text(item.text, currentX, y);
+
+      // Underline if needed
+      if (underline) {
+        const underlineY = y + 2;
+        doc.setLineWidth(0.5);
+        doc.line(currentX, underlineY, currentX + textWidth, underlineY);
+      }
+    }
+
+    return y + 8;
+  }
 
 
 

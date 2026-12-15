@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -832,7 +833,7 @@ export class CargoUNWiseInventorySummaryPdfComponent extends UnsubscribeOnDestro
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait();
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait();
 
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
@@ -879,9 +880,9 @@ export class CargoUNWiseInventorySummaryPdfComponent extends UnsubscribeOnDestro
     //  pdf.setTextColor(0, 0, 0); // Black text
     const clnDate = `${this.translatedLangText.CLEANING_PERIOD}:  ${this.date}`; // Replace with your actual cutoff date
 
-     const subtitlePos=0;
-    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-    this.translate, reportTitle, clnDate,subtitlePos);
+    const subtitlePos = 0;
+    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, reportTitle, clnDate, subtitlePos);
     startPostY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
 
     // Utility.AddTextAtRightCornerPage(pdf, clnDate, pageWidth, leftMargin, rightMargin + 5, startY - 3, 8);
@@ -900,11 +901,13 @@ export class CargoUNWiseInventorySummaryPdfComponent extends UnsubscribeOnDestro
     }
 
     data.push([this.translatedLangText.TOTAL, "", this.displayTotalValue()]);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     autoTable(pdf, {
       head: headers,
       body: data,
       //startY: startY, // Start table at the current startY value
-      margin: { top: startPostY ,left:leftMargin},
+      margin: { top: startPostY, left: leftMargin },
       theme: 'grid',
       styles: {
         fontSize: fontSz_body,
@@ -920,6 +923,9 @@ export class CargoUNWiseInventorySummaryPdfComponent extends UnsubscribeOnDestro
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+
         let lastRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         if (data.row.index === lastRowIndex) {
           data.cell.styles.fillColor = [221, 221, 221]; // Light gray background
@@ -946,8 +952,8 @@ export class CargoUNWiseInventorySummaryPdfComponent extends UnsubscribeOnDestro
         if (!pg) {
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
-             PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-              PDFUtility.addReportSubTitle_Portrait(pdf, clnDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+            PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportSubTitle_Portrait(pdf, clnDate, pageWidth, leftMargin, rightMargin, subtitlePos);
             // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
             // Utility.AddTextAtRightCornerPage(pdf, clnDate, pageWidth, leftMargin, rightMargin + 5, 48, 8);
           }
@@ -956,8 +962,8 @@ export class CargoUNWiseInventorySummaryPdfComponent extends UnsubscribeOnDestro
       },
     });
 
-      await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
     // const totalPages = pdf.getNumberOfPages();
 
     // for (const { page, x, y } of pagePositions) {
