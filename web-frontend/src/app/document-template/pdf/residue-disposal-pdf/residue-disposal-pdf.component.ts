@@ -31,6 +31,7 @@ import autoTable, { RowInput, Styles } from 'jspdf-autotable';
 
 import { BusinessLogicUtil } from 'app/utilities/businesslogic-util';
 import { ESTIMATE_APPROVED_STATUS, Utility } from "app/utilities/utility";
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -174,7 +175,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     RESIDUE_DISPOSAL_ESTIMATE: 'COMMON-FORM.RESIDUE-DISPOSAL-ESTIMATE',
     APPROVED: 'COMMON-FORM.APPROVED',
     TOTAL_COST: 'COMMON-FORM.TOTAL-COST',
-    NO_ACTION:'COMMON-FORM.NO-ACTION',
+    NO_ACTION: 'COMMON-FORM.NO-ACTION',
     S_N: 'COMMON-FORM.S_N',
   }
 
@@ -241,7 +242,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
   }
 
   async ngOnInit() {
-   
+
 
     // Await the data fetching
     const [data, pdfData] = await Promise.all([
@@ -257,13 +258,13 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
       this.updateData(this.residueItem?.residue_part);
 
       this.cdr.detectChanges();
-      
+
       this.pdfTitle = this.getReportTitle();
       // if(this.isNoActionEst())
       // {
       //   this.pdfTitle += `(${this.translatedLangText.NO_ACTION})` ; 
       // }
-      
+
     }
 
     this.generatePDF();
@@ -554,7 +555,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         { content: `${this.displayDate(Utility.getTodayDateInEpoch())}` }
       ]
     ];
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: data,
       startY: startY, // Start table at the current startY value
@@ -580,6 +581,10 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
 
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -653,11 +658,11 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     var repData: RowInput[] = [];
     var items = this.residuePartList;
     const grpFontSz = 7;
-    var isNoActionEst=this.isNoActionEst();
+    var isNoActionEst = this.isNoActionEst();
     items?.forEach((item, index) => {
       repData.push([
         item.index + 1, item.description, `${item.quantity} ${item.qty_unit_type_cv}`, this.parse2Decimal(item.cost),
-        this.parse2Decimal(item.quantity * item.cost), isNoActionEst?0:this.parse2Decimal(item.approve_cost)]);
+        this.parse2Decimal(item.quantity * item.cost), isNoActionEst ? 0 : this.parse2Decimal(item.approve_cost)]);
     });
 
     //   items?.forEach((item, index) => {
@@ -665,7 +670,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     //     item.index + 1, item.description, `${item.quantity} ${item.qty_unit_type_cv}`, this.parse2Decimal(item.cost),
     //     this.parse2Decimal(item.quantity * item.cost), this.parse2Decimal(item.approve_cost)]);
     // });
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: repData,
@@ -692,6 +697,10 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         5: { cellWidth: 28, halign: 'right', valign: 'middle' },
         6: { cellWidth: 28, halign: 'right', valign: 'middle' },
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
       }
@@ -709,7 +718,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
       { content: `${AppCostValue}`, styles: { halign: 'right', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
     ])
 
-
+    // const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: estData,
       startY: startY, // Start table at the current startY value
@@ -745,6 +754,10 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
           );
         }
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
 
         startY = data.cursor.y;
@@ -755,10 +768,9 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
 
   getReportTitle() {
     var title: string = this.translatedLangText.RESIDUE_DISPOSAL_ESTIMATE;
-    if(this.isNoActionEst())
-      {
-        // title += ` (${this.translatedLangText.NO_ACTION})` ; 
-      }
+    if (this.isNoActionEst()) {
+      // title += ` (${this.translatedLangText.NO_ACTION})` ; 
+    }
     return title;
   }
 
@@ -791,7 +803,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
 
     const reportTitle = '';
 
-    
+
     const comStyles: any = {
       // Set columns 0 to 16 to be center aligned
       0: { halign: 'left', valign: 'middle', minCellHeight: minHeightBodyCell, cellWidth: '50%' },
@@ -827,9 +839,9 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     // if(isNoActionEst){
     //   this.pdfTitle += ` (${this.translatedLangText.NO_ACTION})` ;
     // }
-     startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
-       this.translate, this.pdfTitle, '');
-       startY +=  6;
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, this.pdfTitle, '');
+    startY += 6;
 
     // startY+=(PDFUtility.GapBetweenSubTitleAndTable_Portrait()*2) - PDFUtility.GapBetweenLeftTitleAndTable();
     // await PDFUtility.addHeaderWithCompanyLogo_Portriat_r1(pdf, pageWidth, topMargin - 5, bottomMargin, leftMargin, rightMargin, this.translate, cc);
@@ -864,12 +876,12 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         { content: `${this.displayDate(item?.create_dt)}` }
       ]
     ];
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       body: data,
       // startY: startY, // Start table at the current startY value
       theme: 'grid',
-      margin: { left: leftMargin, top:startY },
+      margin: { left: leftMargin, top: startY },
       styles: {
         cellPadding: { left: 1, right: 1, top: 1, bottom: 1 },
         fontSize: fontSz,
@@ -891,6 +903,10 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         valign: 'middle', // Vertically align content
 
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
         lastTableFinalY = data.cursor.y;
@@ -898,7 +914,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         if (!pg) {
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
-            Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin+45);
+            Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
           }
         }
       },
@@ -911,7 +927,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     startY += 7;
     pdf.setLineWidth(0.1);
 
-   pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    pdf.setLineDashPattern([0.01, 0.01], 0.1);
 
     var yPos = startY;
     pdf.line(leftMargin, yPos, (pageWidth + 2 - rightMargin), yPos);
@@ -968,17 +984,19 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         {
           content: this.translatedLangText.QTY,
 
-          styles: { fontSize: fontSz, halign: 'center', valign: vAlign, cellPadding: {
-            top: 2,
-            bottom: 2,
-            left: 4,
-            right: 2
-          } }
+          styles: {
+            fontSize: fontSz, halign: 'center', valign: vAlign, cellPadding: {
+              top: 2,
+              bottom: 2,
+              left: 4,
+              right: 2
+            }
+          }
         },
         {
           content: this.translatedLangText.PRICE,
 
-          styles: { fontSize: fontSz, halign: 'right', valign: vAlign, cellPadding: {top: 2,bottom: 2,left: 0,right: 5 } }
+          styles: { fontSize: fontSz, halign: 'right', valign: vAlign, cellPadding: { top: 2, bottom: 2, left: 0, right: 5 } }
         },
         {
           content: this.translatedLangText.TOTAL_COST,
@@ -1020,8 +1038,8 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
         cost = item.approve_cost;
       }
       var totalCost = qty * cost;
-      if(isNoActionEst || !item.approve_part)totalCost=0;
-      if(!isNoActionEst && totalCost===0) return;
+      if (isNoActionEst || !item.approve_part) totalCost = 0;
+      if (!isNoActionEst && totalCost === 0) return;
       if (item.approve_part) estTotalCost += totalCost;
       repData.push([
         (++index), item.description, `${qty} ${item.qty_unit_type_cv}`,
@@ -1047,7 +1065,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
       4: { halign: 'right', valign: 'middle' },
       // 5: { halign: 'center', valign: 'middle'},
     };
-
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     autoTable(pdf, {
       head: headers,
       body: repData,
@@ -1081,6 +1099,10 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
           );
         }
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
       }
@@ -1089,7 +1111,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     var yPos = startY + 5;
     pdf.setLineWidth(0.1);
     // Set dashed line pattern
-   pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    pdf.setLineDashPattern([0.01, 0.01], 0.1);
     //      var  yPos = startY+5;
     //       pdf.setLineWidth(0.3);
     // // Set dashed line pattern
@@ -1153,6 +1175,7 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
     //   ])
 
     //  }
+
     autoTable(pdf, {
       body: estData,
       startY: startY, // Start table at the current startY value
@@ -1178,6 +1201,10 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
           );
         }
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
       didDrawPage: (data: any) => {
         startY = data.cursor.y;
       }
@@ -1186,15 +1213,13 @@ export class ResidueDisposalPdfComponent extends UnsubscribeOnDestroyAdapter imp
 
   getPdfFileName(): string {
     var fileName = `${this.residueItem.storing_order_tank.tank_no} (${this.estimate_no!}).pdf`;
-    var isNoActionEst=this.isNoActionEst();
-    if(isNoActionEst)
-    {
+    var isNoActionEst = this.isNoActionEst();
+    if (isNoActionEst) {
       // fileName = `${this.residueItem.storing_order_tank.tank_no} (${this.estimate_no!}) (${this.translatedLangText.NO_ACTION}).pdf`; 
     }
     return fileName;
   }
-  isNoActionEst()
-  {
+  isNoActionEst() {
     return this.residueItem.status_cv == "NO_ACTION";
   }
 }

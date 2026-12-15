@@ -552,15 +552,7 @@ export class EirFormComponent extends UnsubscribeOnDestroyAdapter implements OnI
       },
       didParseCell: (hook) => {
         if (!koreanReady) return;
-
-        // cell.text is the already-parsed array of lines
-        const text = Array.isArray(hook.cell.text)
-          ? hook.cell.text.join(' ')
-          : String(hook.cell.text ?? '');
-
-        if (KoreanFontHelper.hasKorean(text)) {
-          hook.cell.styles.font = KoreanFontHelper.getFontName(); // 'KoreanFont'
-        }
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();

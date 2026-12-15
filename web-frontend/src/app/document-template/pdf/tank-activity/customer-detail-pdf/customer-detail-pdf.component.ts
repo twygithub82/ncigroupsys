@@ -27,9 +27,10 @@ import { report_customer_tank_activity } from 'app/data-sources/reports';
 import { SteamDS } from 'app/data-sources/steam';
 import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS, StoringOrderTankItem } from 'app/data-sources/storing-order-tank';
-import autoTable, { RowInput, Styles } from 'jspdf-autotable';
+import autoTable, { CellHookData, RowInput, Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import { overflow } from 'html2canvas/dist/types/css/property-descriptors/overflow';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -510,8 +511,8 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
 
   async onDownloadClick() {
     //this.exportToPDF();
-  //  await this.exportToPDF_r1();
-  await this.exportToPDF_r2();
+    //  await this.exportToPDF_r1();
+    await this.exportToPDF_r2();
     //this.exportToPDF_r2();
   }
 
@@ -562,7 +563,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
     const reportTitle = this.GetReportTitle();
     const headers: RowInput[] = [
       [
-      
+
         {
           content: this.translatedLangText.TANK_DETAILS,
           colSpan: 7,
@@ -578,7 +579,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
           colSpan: 8,
           styles: { halign: 'center', valign: vAlign }
         },
-       
+
       ],
       [
         // Tank Details (7 columns)
@@ -668,18 +669,18 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
     let lastTableFinalY = 40;
     let minHeightHeaderCol = 3;
     let fontSize = 4.5;
-    
+
     lastTableFinalY += 8;
-    
+
     // pdf.setFontSize(8);
     // const invDate =`${this.translatedLangText.INVENTORY_DATE}:${this.date}`;
     // Utility.AddTextAtCenterPage(pdf,invDate,pageWidth,leftMargin,rightMargin,lastTableFinalY,8);
 
     let startPosY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
       rightMargin, this.translate, reportTitle, "");
-     
-    startPosY += PDFUtility.GapBetweenSubTitleAndTable_Landscape()*1.5;
-     lastTableFinalY = startPosY;
+
+    startPosY += PDFUtility.GapBetweenSubTitleAndTable_Landscape() * 1.5;
+    lastTableFinalY = startPosY;
     var buffer = 30;
     var CurrentPage = 1;
     for (let n = 0; n < this.report_customer_tank_activity.length; n++) {
@@ -714,7 +715,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
         var repPage = pdf.getNumberOfPages();
         //if(repPage==1)lastTableFinalY=45;
 
-        if ( (pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
+        if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
           pdf.addPage();
           // lastTableFinalY = 5 + topMargin;
           lastTableFinalY = startPosY;// buffer for 2nd page onward first table's Method
@@ -733,7 +734,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
         lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
         startY = lastTableFinalY; // Start table 20mm below the customer name
         var fontSz = 6;
-        
+
         for (let b = 0; b < (cust.in_yard_storing_order_tank?.length || 0); b++) {
           var itm = cust.in_yard_storing_order_tank?.[b]!;
           data.push([
@@ -767,7 +768,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
 
                   //Maintenance details
                   // "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "",  this.DisplayProcessApprovalRef(rp), this.DisplayProcessAVDate(rp) || "",
-                   "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "",  this.DisplayProcessApprovalRef(rp), "",
+                  "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp), "",
 
                   // Release details
                   "", "", "", "", this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
@@ -821,12 +822,15 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
           body: data,
-           startY: startPosY, // Start table at the current startY value
-          margin: { left: leftMargin},
+          startY: startPosY, // Start table at the current startY value
+          margin: { left: leftMargin },
           theme: 'grid',
           styles: {
             fontSize: fontSz_body,
@@ -840,6 +844,10 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
 
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
@@ -857,12 +865,11 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
           },
         });
       }
-      else
-      {
+      else {
         continue;
       }
 
-      
+
       if ((cust.released_storing_order_tank?.length || 0) > 0) {
         subTitleHeight = 10;
 
@@ -922,7 +929,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
 
                   //Maintenance details
                   // "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp), this.DisplayProcessAVDate(rp)|| "",
-                   "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp),  "",
+                  "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp), "",
 
                   // Release details
                   "", "", "", "", this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
@@ -930,7 +937,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
               }
             }
           }
-        
+
           //  if (itm.residue) {
           //   if (itm.residue?.length || 0 > 1) {
           //     for (let r = 0; r < itm.residue!.length; r++) {
@@ -974,6 +981,8 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
 
 
         }
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         autoTable(pdf, {
           head: headers,
           body: repData,
@@ -991,6 +1000,10 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
             fillColor: [255, 255, 255],
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
@@ -1011,9 +1024,9 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
       }
     }
 
-    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate, pagePositions,true,true);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate, pagePositions, true, true);
 
-  
+
 
     this.generatingPdfProgress = 100;
     Utility.previewPDF(pdf, `${this.GetReportTitle()}.pdf`);
@@ -1030,7 +1043,7 @@ export class CustomerDetailPdfComponent extends UnsubscribeOnDestroyAdapter impl
     this.dialogRef.close();
   }
 
-async exportToPDF_r2(fileName: string = 'document.pdf') {
+  async exportToPDF_r2(fileName: string = 'document.pdf') {
     const pageWidth = 297; // A4 width in mm (landscape)
     const pageHeight = 220; // A4 height in mm (landscape)
     const leftMargin = 5;
@@ -1062,7 +1075,7 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
     const reportTitle = this.GetReportTitle();
     const headers: RowInput[] = [
       [
-      
+
         {
           content: this.translatedLangText.TANK_DETAILS,
           colSpan: 7,
@@ -1078,7 +1091,7 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
           colSpan: 8,
           styles: { halign: 'center', valign: vAlign }
         },
-       
+
       ],
       [
         // Tank Details (7 columns)
@@ -1176,9 +1189,9 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
     let startPosY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
       rightMargin, this.translate, reportTitle, "");
-     
+
     // startPosY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
-     lastTableFinalY = startPosY;
+    lastTableFinalY = startPosY;
     var buffer = 30;
     var CurrentPage = 1;
     for (let n = 0; n < this.report_customer_tank_activity.length; n++) {
@@ -1202,18 +1215,18 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
         // lastTableFinalY += PDFUtility.SubTitleFontSize_Landscape();
         pdf.setFontSize(PDFUtility.RightSubTitleFontSize());
         pdf.setTextColor(0, 0, 0); // Black text
-        pdf.text(`${cust.customer}`, leftMargin, lastTableFinalY+5); // Add customer name 10mm below the last table
+        pdf.text(`${cust.customer}`, leftMargin, lastTableFinalY + 5); // Add customer name 10mm below the last table
       }
       let startY = 0;
       if ((cust.in_yard_storing_order_tank?.length || 0) > 0) {
 
         if (n > 0) lastTableFinalY += 8; // 2nd table
-        else lastTableFinalY = startPosY+8; // First table of the page
+        else lastTableFinalY = startPosY + 8; // First table of the page
 
         var repPage = pdf.getNumberOfPages();
         //if(repPage==1)lastTableFinalY=45;
 
-        if ( (pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
+        if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
           pdf.addPage();
           // lastTableFinalY = 5 + topMargin;
           lastTableFinalY = startPosY;// buffer for 2nd page onward first table's Method
@@ -1265,10 +1278,10 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
                   //Maintenance details
                   // "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "",  this.DisplayProcessApprovalRef(rp), this.DisplayProcessAVDate(rp) || "",
-                   "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "",  this.DisplayProcessApprovalRef(rp), "",
+                  "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp), "",
 
                   // Release details
-                  "", "", "", "", "", "", "",""
+                  "", "", "", "", "", "", "", ""
                   // this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
                 ]);
               }
@@ -1286,17 +1299,17 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
                   //Maintenance details
                   // "", "", "", "", rs.estimate_no || "", this.DisplayProcessEstimateDate(rs) || "",  this.DisplayProcessApprovalRef(rs), this.DisplayProcessAVDate(rs) || "",
-                  "", "", "", "", rs.estimate_no || "", this.DisplayProcessEstimateDate(rs) || "",  this.DisplayProcessApprovalRef(rs),  "",
+                  "", "", "", "", rs.estimate_no || "", this.DisplayProcessEstimateDate(rs) || "", this.DisplayProcessApprovalRef(rs), "",
 
                   // Release details
-                  "", "", "", "", "", "", "",""
+                  "", "", "", "", "", "", "", ""
                   // this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
                 ]);
               }
             }
           }
 
-           if (itm.steaming) {
+          if (itm.steaming) {
             if (itm.steaming?.length || 0 > 1) {
               for (let r = 0; r < itm.steaming!.length; r++) {
                 var st = itm.steaming?.[r]!;
@@ -1307,10 +1320,10 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
                   //Maintenance details
                   // "", "", "", "", st.estimate_no || "", this.DisplayProcessEstimateDate(st) || "",  this.DisplayProcessApprovalRef(st), this.DisplayProcessAVDate(st) || "",
-                   "", "", "", "", st.estimate_no || "", this.DisplayProcessEstimateDate(st) || "",  this.DisplayProcessApprovalRef(st),  "",
+                  "", "", "", "", st.estimate_no || "", this.DisplayProcessEstimateDate(st) || "", this.DisplayProcessApprovalRef(st), "",
 
                   // Release details
-                  "", "", "", "", "", "", "",""
+                  "", "", "", "", "", "", "", ""
                   // this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
                 ]);
               }
@@ -1322,14 +1335,16 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+
+        const koreanReady = KoreanFontHelper.initialize(pdf);
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
           body: data,
           // startY: startPosY, // Start table at the current startY value
           // margin: { left: leftMargin, top: lastTableFinalY },
-          startY:lastTableFinalY,
-          margin: { left: leftMargin, top: startPosY+8 },
+          startY: lastTableFinalY,
+          margin: { left: leftMargin, top: startPosY + 8 },
           theme: 'grid',
           styles: {
             fontSize: fontSz_body,
@@ -1343,6 +1358,10 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
 
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
@@ -1360,9 +1379,8 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
           },
         });
       }
-      else
-      {
-        lastTableFinalY = startPosY+5;
+      else {
+        lastTableFinalY = startPosY + 5;
       }
 
       if ((cust.released_storing_order_tank?.length || 0) > 0) {
@@ -1374,7 +1392,7 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
         //if((repPage==CurrentPage) && (pageHeight-bottomMargin-topMargin)<(lastTableFinalY+buffer+topMargin))
         if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
           pdf.addPage();
-          lastTableFinalY = startPosY ;
+          lastTableFinalY = startPosY;
         }
         else {
           CurrentPage = repPage;
@@ -1424,17 +1442,17 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
                   //Maintenance details
                   // "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp), this.DisplayProcessAVDate(rp)|| "",
-                   "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp),  "",
+                  "", "", "", "", rp.estimate_no || "", this.DisplayProcessEstimateDate(rp) || "", this.DisplayProcessApprovalRef(rp), "",
 
                   // Release details
-                  "", "", "", "", "", "", "",""
+                  "", "", "", "", "", "", "", ""
                   // this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
                 ]);
               }
             }
           }
-        
-           if (itm.residue) {
+
+          if (itm.residue) {
             if (itm.residue?.length || 0 > 1) {
               for (let r = 0; r < itm.residue!.length; r++) {
                 var rs = itm.residue?.[r]!;
@@ -1445,17 +1463,17 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
                   //Maintenance details
                   // "", "", "", "", rs.estimate_no || "", this.DisplayProcessEstimateDate(rs) || "",  this.DisplayProcessApprovalRef(rs), this.DisplayProcessAVDate(rs) || "",
-                  "", "", "", "", rs.estimate_no || "", this.DisplayProcessEstimateDate(rs) || "",  this.DisplayProcessApprovalRef(rs),  "",
+                  "", "", "", "", rs.estimate_no || "", this.DisplayProcessEstimateDate(rs) || "", this.DisplayProcessApprovalRef(rs), "",
 
                   // Release details
-                  "", "", "", "", "", "", "",""
+                  "", "", "", "", "", "", "", ""
                   // this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
                 ]);
               }
             }
           }
 
-           if (itm.steaming) {
+          if (itm.steaming) {
             if (itm.steaming?.length || 0 > 1) {
               for (let r = 0; r < itm.steaming!.length; r++) {
                 var st = itm.steaming?.[r]!;
@@ -1466,19 +1484,21 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
                   //Maintenance details
                   // "", "", "", "", st.estimate_no || "", this.DisplayProcessEstimateDate(st) || "", this.DisplayProcessApprovalRef(st), this.DisplayProcessAVDate(st) || "",
-                   "", "", "", "", st.estimate_no || "", this.DisplayProcessEstimateDate(st) || "", this.DisplayProcessApprovalRef(st), "",
+                  "", "", "", "", st.estimate_no || "", this.DisplayProcessEstimateDate(st) || "", this.DisplayProcessApprovalRef(st), "",
 
                   // Release details
-                  "", "", "", "", "", "", "",""
+                  "", "", "", "", "", "", "", ""
                   // this.DisplayCurrentStatus_InShort(itm) || "", "", "", this.DisplayYard(itm) || ""
                 ]);
               }
             }
           }
-           startY = lastTableFinalY; // Start table 20mm below the customer name
+          startY = lastTableFinalY; // Start table 20mm below the customer name
 
 
         }
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         autoTable(pdf, {
           head: headers,
           body: repData,
@@ -1486,7 +1506,7 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
           theme: 'grid',
           // margin: { left: leftMargin, top: topMargin + 46 },
           startY: startY + 2,
-          margin: { left: leftMargin, top: startPosY+8 },
+          margin: { left: leftMargin, top: startPosY + 8 },
           styles: {
             fontSize: fontSz_body,
             minCellHeight: minHeightHeaderCol
@@ -1498,6 +1518,10 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
             fillColor: [255, 255, 255],
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
@@ -1518,9 +1542,9 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
       }
     }
 
-    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate, pagePositions,true,true);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate, pagePositions, true, true);
 
-  
+
 
     this.generatingPdfProgress = 100;
     Utility.previewPDF(pdf, `${this.GetReportTitle()}.pdf`);
@@ -1537,7 +1561,7 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
     this.dialogRef.close();
   }
 
-  
+
 
 
 
@@ -1786,14 +1810,14 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
     return `${sot.repair?.[0]?.job_no || ''}`;
   }
 
-   DisplayProcessApprovalDate(itm: any): string {
+  DisplayProcessApprovalDate(itm: any): string {
     // this.removeDeletedInGateAndOutGate(sot);
     return Utility.convertEpochToDateStr(itm?.approve_dt!)!;
 
 
   }
 
-   DisplayProcessAVDate(itm: any): string {
+  DisplayProcessAVDate(itm: any): string {
 
     return Utility.convertEpochToDateStr(itm?.complete_dt!)!;
   }
@@ -1805,17 +1829,17 @@ async exportToPDF_r2(fileName: string = 'document.pdf') {
 
   DisplayAVDate(sot: StoringOrderTankItem): string {
 
-    
-    if(sot.purpose_repair_cv?.trim()!=''){
-       return Utility.convertEpochToDateStr(sot.repair?.[0]?.complete_dt!)!;
+
+    if (sot.purpose_repair_cv?.trim() != '') {
+      return Utility.convertEpochToDateStr(sot.repair?.[0]?.complete_dt!)!;
     }
-    else if(sot.purpose_cleaning){
-       return Utility.convertEpochToDateStr(sot.cleaning?.[0]?.complete_dt!)!;
+    else if (sot.purpose_cleaning) {
+      return Utility.convertEpochToDateStr(sot.cleaning?.[0]?.complete_dt!)!;
     }
-    else if(sot.purpose_cleaning){
+    else if (sot.purpose_cleaning) {
       return Utility.convertEpochToDateStr(sot.steaming?.[0]?.complete_dt!)!;
     }
-    
+
     return '';
   }
 

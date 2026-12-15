@@ -29,6 +29,7 @@ import { PDFUtility } from 'app/utilities/pdf-utility';
 import autoTable, { Styles } from 'jspdf-autotable';
 
 import { ESTIMATE_APPROVED_STATUS, Utility } from "app/utilities/utility";
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -55,7 +56,7 @@ export interface DialogData {
 export class SchedulingPdfComponent extends UnsubscribeOnDestroyAdapter implements OnInit {
   translatedLangText: any = {};
   langText = {
-     NEW: 'COMMON-FORM.NEW',
+    NEW: 'COMMON-FORM.NEW',
     STATUS: 'COMMON-FORM.STATUS',
     SO_NO: 'COMMON-FORM.SO-NO',
     CUSTOMER: 'COMMON-FORM.CUSTOMER',
@@ -498,6 +499,7 @@ export class SchedulingPdfComponent extends UnsubscribeOnDestroyAdapter implemen
     startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
       this.translate, reportTitle, cutoffDate, subtitlePos);
     startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
 
     autoTable(pdf, {
@@ -519,6 +521,10 @@ export class SchedulingPdfComponent extends UnsubscribeOnDestroyAdapter implemen
         fillColor: [255, 255, 255],
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();

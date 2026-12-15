@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import { autoTable, Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -649,6 +650,7 @@ export class DailyApprovalPdfComponent extends UnsubscribeOnDestroyAdapter imple
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.001, 0.001], 0);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -671,8 +673,19 @@ export class DailyApprovalPdfComponent extends UnsubscribeOnDestroyAdapter imple
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+        
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
         let colSpan: number = 5;
         let totalRowIndex = data.table.body.length - 1; // Ensure the correct last row index
+         if (!koreanReady) return;
+          const text = Array.isArray(data.cell.text)
+                ? data.cell.text.join(' ')
+                : String(data.cell.text ?? '');
+      
+              if (KoreanFontHelper.hasKorean(text)) {
+                data.cell.styles.font = KoreanFontHelper.getFontName(); // 'KoreanFont'
+              }
         // let averageRowIndex= data.table.body.length - 1; // Ensure the correct last row index
         // if(data.row.raw[2]=="Sunday") data.cell.styles.fillColor=[231, 231, 231];
 

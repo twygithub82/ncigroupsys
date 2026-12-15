@@ -32,6 +32,7 @@ import autoTable, { Styles } from 'jspdf-autotable';
 import { Underline } from 'angular-feather/icons';
 import { offscreen } from 'canvg/dist/presets';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -246,9 +247,9 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
     STORAGE: 'MENUITEMS.BILLING.LIST.STORAGE',
     GATEIO: 'COMMON-FORM.GATEIO',
     GATEIO_S: 'COMMON-FORM.GATEIO-S',
-    INVOICE_SUMMARY:'COMMON-FORM.INVOICE-SUMMARY',
-    GATE_IN:'COMMON-FORM.GATE-IN',
-    GATE_OUT:'COMMON-FORM.GATE-OUT',
+    INVOICE_SUMMARY: 'COMMON-FORM.INVOICE-SUMMARY',
+    GATE_IN: 'COMMON-FORM.GATE-IN',
+    GATE_OUT: 'COMMON-FORM.GATE-OUT',
   }
 
   type?: string | null;
@@ -888,14 +889,14 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
     const customerGap = 10;
     const bufferSpace = 30;
     let fontSz_hdr = PDFUtility.TableHeaderFontSizeXS_Landscape();
-    let fontSz_body= PDFUtility.TableContentFontSizeXS_Landscape();
+    let fontSz_body = PDFUtility.TableContentFontSizeXS_Landscape();
     // let fontSz_hdr = PDFUtility.TableHeaderFontSize_Landscape();
     // let fontSz_body= PDFUtility.ContentFontSize_Landscape()
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // Define report title
     const reportTitle = this.GetReportTitle(); // Make sure this function exists and returns a string
 
-     pagePositions.push({ page: pageNumber, x: pageWidth - rightMargin, y: pageHeight - bottomMargin / 1.5 });
+    pagePositions.push({ page: pageNumber, x: pageWidth - rightMargin, y: pageHeight - bottomMargin / 1.5 });
     // Define table headers
     const headers = [[
       this.translatedLangText.S_N,
@@ -960,11 +961,11 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
     let offset = 3;
     let currentY = topMargin + 40 + 5; // Start after header and title
     const invPeriod = this.repBillingCustomers?.[0].invoice_period;
-    const invDate =  PDFUtility.FormatColon(this.translatedLangText.INVOICE_PERIOD, invPeriod);
+    const invDate = PDFUtility.FormatColon(this.translatedLangText.INVOICE_PERIOD, invPeriod);
 
-    let StartPosY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
+    let StartPosY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
       rightMargin, this.translate, reportTitle, invDate);
-      StartPosY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
+    StartPosY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
     // Add invoice period at top right
     // pdf.setFontSize(fontSz);
     // Utility.AddTextAtRightCornerPage(pdf, invDate, pageWidth, leftMargin, rightMargin, currentY + offset, 8);
@@ -978,7 +979,7 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
     //   const tableHeight = (cust.items?.length || 0) * tableRowHeight + tableHeaderHeight;
     //   const totalSectionHeight = customerNameHeight + tableHeight + customerGap;
 
-    
+
     //   // Check if we need a new page
     //   if (currentY + totalSectionHeight > maxContentHeight - bottomMargin) {
     //     pdf.addPage();
@@ -1063,21 +1064,21 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
     //         }
 
     //       },
-          
+
     //     });
 
     //     currentY += customerGap;
     //   }
     // }
 
-     let lastTableFinalY = 40;
+    let lastTableFinalY = 40;
 
-     var CurrentPage = 1;
-      var buffer = 20;
-     for (let n = 0; n < this.repBillingCustomers.length; n++) {
-     
-       if (n>0) lastTableFinalY+=5;
-        else lastTableFinalY=StartPosY;
+    var CurrentPage = 1;
+    var buffer = 20;
+    for (let n = 0; n < this.repBillingCustomers.length; n++) {
+
+      if (n > 0) lastTableFinalY += 5;
+      else lastTableFinalY = StartPosY;
 
       let startY = 0;
       const data: any[][] = [];
@@ -1088,24 +1089,24 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
       // const tableHeight = (cust.items?.length || 0) * tableRowHeight + tableHeaderHeight;
       // const totalSectionHeight = customerNameHeight + tableHeight + customerGap;
 
-    
-       var repPage = pdf.getNumberOfPages();
+
+      var repPage = pdf.getNumberOfPages();
 
       // Check if we need a new page
-     if ( (pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
+      if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
         pdf.addPage();
-         lastTableFinalY =StartPosY; // buffer for 2nd page onward first table's Method
+        lastTableFinalY = StartPosY; // buffer for 2nd page onward first table's Method
       }
       else {
         CurrentPage = repPage;
       }
 
-       const cust: any = this.repBillingCustomers[n];
+      const cust: any = this.repBillingCustomers[n];
 
-       var customer=`${cust.customer}`;
-      await Utility.AddTextAtLeftCornerPage(pdf,customer, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize());
+      var customer = `${cust.customer}`;
+      await Utility.AddTextAtLeftCornerPage(pdf, customer, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize());
       lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
-      startY= StartPosY+ PDFUtility.GapBetweenLeftTitleAndTable();
+      startY = StartPosY + PDFUtility.GapBetweenLeftTitleAndTable();
 
       // Add customer name
       // pdf.setFontSize(fontSz_body);
@@ -1116,7 +1117,7 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
 
       // Prepare table data if items exist
       if (cust.items?.length > 0) {
-       
+
 
         for (let b = 0; b < cust.items.length; b++) {
           const itm = cust.items[b];
@@ -1142,12 +1143,14 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
           ]);
         }
 
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         // Add table
         autoTable(pdf, {
           head: headers,
           body: data,
           // startY: currentY,
-          margin: { top:startY, horizontal: leftMargin },
+          margin: { top: startY, horizontal: leftMargin },
           theme: 'grid',
           styles: {
             fontSize: fontSz_body,
@@ -1161,25 +1164,29 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
             halign: 'left',
             valign: 'middle',
           },
-            didDrawPage: (d: any) => {
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
+          },
+          didDrawPage: (d: any) => {
             const pageCount = pdf.getNumberOfPages();
 
-             lastTableFinalY = d.cursor.y;
+            lastTableFinalY = d.cursor.y;
 
             var pg = pagePositions.find(p => p.page == pageCount);
             if (!pg) {
               pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
               if (pageCount > 1) {
                 // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin);
-                  PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-                  PDFUtility.addReportSubTitle_Landscape(pdf, invDate, pageWidth, leftMargin, rightMargin);
-                  // posY +=PDFUtility.SubTitleFontSize_Portrait()/2;
-                  // Utility.AddTextAtLeftCornerPage(pdf, approvalDt, pageWidth, leftMargin, rightMargin, startY, PDFUtility.RightSubTitleFontSize());   
+                PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+                PDFUtility.addReportSubTitle_Landscape(pdf, invDate, pageWidth, leftMargin, rightMargin);
+                // posY +=PDFUtility.SubTitleFontSize_Portrait()/2;
+                // Utility.AddTextAtLeftCornerPage(pdf, approvalDt, pageWidth, leftMargin, rightMargin, startY, PDFUtility.RightSubTitleFontSize());   
               }
             }
 
           },
-          
+
         });
 
         currentY += customerGap;
@@ -1369,6 +1376,7 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
         // Add table using autoTable plugin
+        const koreanReady = KoreanFontHelper.initialize(pdf);
 
         //Add Second Page Header
         //startY += 5;
@@ -1390,6 +1398,10 @@ export class CustomerInvoicesPdfComponent extends UnsubscribeOnDestroyAdapter im
             fillColor: [255, 255, 255],
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();

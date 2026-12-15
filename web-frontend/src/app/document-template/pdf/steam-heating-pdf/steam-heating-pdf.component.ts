@@ -20,6 +20,7 @@ import { SteamDS, SteamTemp } from 'app/data-sources/steam';
 import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import { BusinessLogicUtil } from 'app/utilities/businesslogic-util';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import { Utility } from 'app/utilities/utility';
 import { customerInfo } from 'environments/environment';
@@ -417,7 +418,7 @@ export class SteamHeatingPdfComponent extends UnsubscribeOnDestroyAdapter implem
 
     startY += headerHeight;
     startY += 7;
-    var eir_no = this.steamItem?.storing_order_tank?.in_gate?.[0]?.eir_no||"-";
+    var eir_no = this.steamItem?.storing_order_tank?.in_gate?.[0]?.eir_no || "-";
     var tankData: any[][] = [
       [
         { content: `${this.translatedLangText.TANK_NO}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
@@ -429,7 +430,7 @@ export class SteamHeatingPdfComponent extends UnsubscribeOnDestroyAdapter implem
         { content: `${this.translatedLangText.CUSTOMER}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
         { content: `${item?.storing_order_tank?.storing_order?.customer_company?.name}` },
         { content: `${this.translatedLangText.EIR_DATE}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
-        { content: `${this.displayDateTime(item?.storing_order_tank?.in_gate?.[0]?.eir_dt||0, false)}` }
+        { content: `${this.displayDateTime(item?.storing_order_tank?.in_gate?.[0]?.eir_dt || 0, false)}` }
       ],
       [
         { content: `${this.translatedLangText.JOB_NO}`, styles: { halign: 'left', valign: 'middle', fontStyle: 'bold', fontSize: fontSz } },
@@ -450,6 +451,9 @@ export class SteamHeatingPdfComponent extends UnsubscribeOnDestroyAdapter implem
         { content: `${this.displayDateTime(item?.complete_dt, false)}` }
       ]
     ];
+
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
 
     autoTable(pdf, {
       body: tankData,
@@ -473,6 +477,10 @@ export class SteamHeatingPdfComponent extends UnsubscribeOnDestroyAdapter implem
         fillColor: [255, 255, 255],
         halign: 'left',
         valign: 'middle',
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         pagePositions.push({
@@ -542,6 +550,10 @@ export class SteamHeatingPdfComponent extends UnsubscribeOnDestroyAdapter implem
         fillColor: [255, 255, 255],
         halign: 'left',
         valign: 'middle',
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         isFirstTemperatureTable = false;

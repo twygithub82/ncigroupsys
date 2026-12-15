@@ -47,6 +47,7 @@ import {
   ApexYAxis,
   NgApexchartsModule,
 } from 'ng-apexcharts';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -311,13 +312,13 @@ export class TariffRepairCostPdfComponent extends UnsubscribeOnDestroyAdapter im
     MONTH: 'COMMON-FORM.MONTH',
     AVERAGE: 'COMMON-FORM.AVERAGE',
     TOTAL_TANK: 'COMMON-FORM.TOTAL-TANK',
-    PART_NAME:'COMMON-FORM.PART-NAME',
-    LABOUR_HOUR:'COMMON-FORM.LABOUR-HOUR',
-    LENGTH:'COMMON-FORM.LENGTH',
-    MATERIAL_COST:'COMMON-FORM.MATERIAL-COST',
-    REPAIR_TARIFF:'COMMON-FORM.REPAIR-TARIFF',
-    GROUP_NAME:'COMMON-FORM.GROUP-NAME',
-    SUB_GROUP_NAME:'COMMON-FORM.SUB-GROUP-NAME',
+    PART_NAME: 'COMMON-FORM.PART-NAME',
+    LABOUR_HOUR: 'COMMON-FORM.LABOUR-HOUR',
+    LENGTH: 'COMMON-FORM.LENGTH',
+    MATERIAL_COST: 'COMMON-FORM.MATERIAL-COST',
+    REPAIR_TARIFF: 'COMMON-FORM.REPAIR-TARIFF',
+    GROUP_NAME: 'COMMON-FORM.GROUP-NAME',
+    SUB_GROUP_NAME: 'COMMON-FORM.SUB-GROUP-NAME',
   }
 
   public lineChart2Options!: Partial<ChartOptions>;
@@ -475,7 +476,7 @@ export class TariffRepairCostPdfComponent extends UnsubscribeOnDestroyAdapter im
 
   }
 
-  
+
 
   displayDamageRepairCode(damageRepair: any[], filterCode: number): string {
     return damageRepair?.filter((x: any) => x.code_type === filterCode && ((!x.delete_dt && x.action !== 'cancel') || (x.delete_dt && x.action === 'rollback'))).map(item => {
@@ -541,11 +542,11 @@ export class TariffRepairCostPdfComponent extends UnsubscribeOnDestroyAdapter im
 
   async exportToPDF_r1(fileName: string = 'document.pdf') {
     this.exportToPDF_r2(this.repData!);
-    
+
   }
 
 
- async export(groups: TariffRepairGroup[]) {
+  async export(groups: TariffRepairGroup[]) {
     const doc = new jsPDF();
 
     const pageWidth = 210; // A4 width in mm (portrait)
@@ -571,154 +572,159 @@ export class TariffRepairCostPdfComponent extends UnsubscribeOnDestroyAdapter im
     let index = 1;
 
     for (const group of groups) {
-        // Add Group Title (centered)
-        const groupName = group.group_name_desc || group.group_name_cv;
-        fontSize = 11;
-        Utility.AddTextAtCenterPage(doc, groupName, pageWidth, leftMargin, rightMargin, lastTableFinalY, fontSize, true);
-        lastTableFinalY += 7;
+      // Add Group Title (centered)
+      const groupName = group.group_name_desc || group.group_name_cv;
+      fontSize = 11;
+      Utility.AddTextAtCenterPage(doc, groupName, pageWidth, leftMargin, rightMargin, lastTableFinalY, fontSize, true);
+      lastTableFinalY += 7;
 
-        // Loop through subgroups
-        for (const sub of group.subgroups) {
-            // Map items for the subgroup
-            const data: any[][] = sub.items.map((item) => {
-                const row = [
-                    index++, // increment index for each item
-                    item.alias,
-                    group.group_name_cv||"",
-                    item.subgroup_name_cv||"",
-                    `${item.length || ""} ${item.length_unit_cv || ""}`,
-                    item.labour_hour?.toFixed(2) ?? "0.00",
-                    Utility.formatNumberDisplay(item.material_cost) ?? "0.00",
-                ];
-                return row;
-            });
+      // Loop through subgroups
+      for (const sub of group.subgroups) {
+        // Map items for the subgroup
+        const data: any[][] = sub.items.map((item) => {
+          const row = [
+            index++, // increment index for each item
+            item.alias,
+            group.group_name_cv || "",
+            item.subgroup_name_cv || "",
+            `${item.length || ""} ${item.length_unit_cv || ""}`,
+            item.labour_hour?.toFixed(2) ?? "0.00",
+            Utility.formatNumberDisplay(item.material_cost) ?? "0.00",
+          ];
+          return row;
+        });
 
-            lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
+        lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
+        const koreanReady = KoreanFontHelper.initialize(doc);
 
-            autoTable(doc, {
-                //  startY: lastTableFinalY,
-                head: [[
-                    this.translatedLangText.S_N,
-                    this.translatedLangText.PART_NAME,
-                    this.translatedLangText.LENGTH,
-                    this.translatedLangText.LABOUR_HOUR,
-                    this.translatedLangText.MATERIAL_COST
-                ]],
-                body: data,
-                theme: "grid",
-                margin: { top:startY, left: leftMargin, right: rightMargin },
-                styles: { fontSize: table_body_fontsize, cellPadding: 2 },
-                headStyles: {
-                    fillColor: [220, 220, 220],
-                    textColor: [0, 0, 0],
-                    fontStyle: 'bold'
-                },
-                columnStyles: {
-                    0: { cellWidth: 12 },    // "No."
-                    1: { cellWidth: 108 },   // "Part Name"
-                    2: { cellWidth: 20, valign: 'middle', halign: 'center' },  // "Length"
-                    3: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Labour Hour"
-                    4: { cellWidth: 25, valign: 'middle', halign: 'center' }   // "Material Cost"
-                },
-                didDrawPage: (d: any) => {
-                    lastTableFinalY = d.cursor.y + 8;
-                    const pageCount = doc.getNumberOfPages();
-                    if (!pagePositions.find(p => p.page === pageCount)) {
-                        pagePositions.push({
-                            page: pageCount,
-                            x: doc.internal.pageSize.width - 20,
-                            y: doc.internal.pageSize.height - 10
-                        });
-                    }
-                }
-            });
-        }
+        autoTable(doc, {
+          //  startY: lastTableFinalY,
+          head: [[
+            this.translatedLangText.S_N,
+            this.translatedLangText.PART_NAME,
+            this.translatedLangText.LENGTH,
+            this.translatedLangText.LABOUR_HOUR,
+            this.translatedLangText.MATERIAL_COST
+          ]],
+          body: data,
+          theme: "grid",
+          margin: { top: startY, left: leftMargin, right: rightMargin },
+          styles: { fontSize: table_body_fontsize, cellPadding: 2 },
+          headStyles: {
+            fillColor: [220, 220, 220],
+            textColor: [0, 0, 0],
+            fontStyle: 'bold'
+          },
+          columnStyles: {
+            0: { cellWidth: 12 },    // "No."
+            1: { cellWidth: 108 },   // "Part Name"
+            2: { cellWidth: 20, valign: 'middle', halign: 'center' },  // "Length"
+            3: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Labour Hour"
+            4: { cellWidth: 25, valign: 'middle', halign: 'center' }   // "Material Cost"
+          },
+            didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
+          },
+          didDrawPage: (d: any) => {
+            lastTableFinalY = d.cursor.y + 8;
+            const pageCount = doc.getNumberOfPages();
+            if (!pagePositions.find(p => p.page === pageCount)) {
+              pagePositions.push({
+                page: pageCount,
+                x: doc.internal.pageSize.width - 20,
+                y: doc.internal.pageSize.height - 10
+              });
+            }
+          }
+        });
+      }
     }
 
     const totalPages = doc.getNumberOfPages();
 
     // Add page numbers
     for (const { page } of pagePositions) {
-        doc.setFontSize(8);
-        doc.setPage(page);
-        doc.text(`Page ${page} of ${totalPages}`, doc.internal.pageSize.width - 14, doc.internal.pageSize.height - 8, { align: 'right' });
+      doc.setFontSize(8);
+      doc.setPage(page);
+      doc.text(`Page ${page} of ${totalPages}`, doc.internal.pageSize.width - 14, doc.internal.pageSize.height - 8, { align: 'right' });
     }
 
     doc.save("RepairTariff.pdf");
     this.dialogRef.close();
-}
+  }
 
-mergeSubGroups(
-  ...subgroupArrays: TariffRepairSubGroup[][]
-): TariffRepairSubGroup[] {
+  mergeSubGroups(
+    ...subgroupArrays: TariffRepairSubGroup[][]
+  ): TariffRepairSubGroup[] {
 
-  const allSubgroups = subgroupArrays.flat();
+    const allSubgroups = subgroupArrays.flat();
 
-  const itemMap = new Map<string, TariffRepairItem>();
-  let subgroupName = '';
-  let subgroupDesc = '';
+    const itemMap = new Map<string, TariffRepairItem>();
+    let subgroupName = '';
+    let subgroupDesc = '';
 
-  for (const sg of allSubgroups) {
+    for (const sg of allSubgroups) {
 
-    // keep first available metadata (optional rule)
-    if (!subgroupName && sg.subgroup_name_cv) {
-      subgroupName = sg.subgroup_name_cv;
-    }
+      // keep first available metadata (optional rule)
+      if (!subgroupName && sg.subgroup_name_cv) {
+        subgroupName = sg.subgroup_name_cv;
+      }
 
-    if (!subgroupDesc && sg.subgroup_name_desc) {
-      subgroupDesc = sg.subgroup_name_desc;
-    }
+      if (!subgroupDesc && sg.subgroup_name_desc) {
+        subgroupDesc = sg.subgroup_name_desc;
+      }
 
-    for (const item of sg.items || []) {
-      const key = item.guid || JSON.stringify(item);
-      if (!itemMap.has(key)) {
-        itemMap.set(key, item);
+      for (const item of sg.items || []) {
+        const key = item.guid || JSON.stringify(item);
+        if (!itemMap.has(key)) {
+          itemMap.set(key, item);
+        }
       }
     }
+
+    return [
+      new TariffRepairSubGroup(
+        subgroupName || 'ALL',
+        subgroupDesc || '',
+        Array.from(itemMap.values())
+      )
+    ];
   }
 
-  return [
-    new TariffRepairSubGroup(
-      subgroupName || 'ALL',
-      subgroupDesc || '',
-      Array.from(itemMap.values())
-    )
-  ];
-}
+  mergeTariffRepairGroups(groups: TariffRepairGroup[]): TariffRepairGroup[] {
+    const groupMap = new Map<string, TariffRepairGroup>();
 
-mergeTariffRepairGroups(groups: TariffRepairGroup[]): TariffRepairGroup[] {
-  const groupMap = new Map<string, TariffRepairGroup>();
+    for (const group of groups) {
+      let existingGroup = groupMap.get(group.group_name_cv);
 
-  for (const group of groups) {
-    let existingGroup = groupMap.get(group.group_name_cv);
+      if (!existingGroup) {
+        existingGroup = new TariffRepairGroup(
+          group.group_name_cv,
+          group.group_name_desc || '',
+          []
+        );
 
-    if (!existingGroup) {
-      existingGroup = new TariffRepairGroup(
-        group.group_name_cv,
-        group.group_name_desc || '',
-        []
+        groupMap.set(group.group_name_cv, existingGroup);
+      }
+
+      // merge subgroups (ALWAYS, even if first or nth occurrence)
+      existingGroup.subgroups = this.mergeSubGroups(
+        existingGroup.subgroups,
+        group.subgroups || []
       );
 
-      groupMap.set(group.group_name_cv, existingGroup);
+      // keep description if missing
+      if (!existingGroup.group_name_desc && group.group_name_desc) {
+        existingGroup.group_name_desc = group.group_name_desc;
+      }
     }
 
-    // merge subgroups (ALWAYS, even if first or nth occurrence)
-    existingGroup.subgroups = this.mergeSubGroups(
-      existingGroup.subgroups,
-      group.subgroups || []
-    );
-
-    // keep description if missing
-    if (!existingGroup.group_name_desc && group.group_name_desc) {
-      existingGroup.group_name_desc = group.group_name_desc;
-    }
+    return Array.from(groupMap.values());
   }
 
-  return Array.from(groupMap.values());
-}
 
-
-async exportToPDF_r2(groups: TariffRepairGroup[],fileName: string = 'document.pdf') {
+  async exportToPDF_r2(groups: TariffRepairGroup[], fileName: string = 'document.pdf') {
     const pageWidth = 210; // A4 width in mm (portrait)
     const pageHeight = 297; // A4 height in mm (portrait)
     const leftMargin = 10;
@@ -738,31 +744,31 @@ async exportToPDF_r2(groups: TariffRepairGroup[],fileName: string = 'document.pd
     let reportTitleCompanyLogo = 32;
     let tableHeaderHeight = 12;
     let tableRowHeight = 8.5;
-    let bufferTableWidth=8;
-    let tableWidth=pageWidth-leftMargin-rightMargin-bufferTableWidth;
+    let bufferTableWidth = 8;
+    let tableWidth = pageWidth - leftMargin - rightMargin - bufferTableWidth;
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
 
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
 
     const reportTitle = this.GetReportTitle();
     const headers = [[
-        this.translatedLangText.S_N,
-        // this.translatedLangText.GROUP_NAME,
-        this.translatedLangText.SUB_GROUP_NAME,
-        this.translatedLangText.PART_NAME,
-        this.translatedLangText.LENGTH,
-        this.translatedLangText.LABOUR_HOUR,
-        this.translatedLangText.MATERIAL_COST
+      this.translatedLangText.S_N,
+      // this.translatedLangText.GROUP_NAME,
+      this.translatedLangText.SUB_GROUP_NAME,
+      this.translatedLangText.PART_NAME,
+      this.translatedLangText.LENGTH,
+      this.translatedLangText.LABOUR_HOUR,
+      this.translatedLangText.MATERIAL_COST
     ]];
 
     const comStyles: any = {
-     0: { cellWidth: 12 , valign: 'middle', halign: 'center'},    // "No."
-    //  1: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Length"
-      1: { cellWidth: 32, valign: 'middle', halign: 'center' }, 
+      0: { cellWidth: 12, valign: 'middle', halign: 'center' },    // "No."
+      //  1: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Length"
+      1: { cellWidth: 32, valign: 'middle', halign: 'center' },
       2: { cellWidth: 87 },   // "Part Name"
       3: { cellWidth: 17, valign: 'middle', halign: 'center' },  // "Length"
       4: { cellWidth: 21, valign: 'middle', halign: 'center' },  // "Labour Hour"
@@ -790,19 +796,19 @@ async exportToPDF_r2(groups: TariffRepairGroup[],fileName: string = 'document.pd
     // await Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 35);
 
     // Variable to store the final Y position of the last table
-    let firstSubTitleY=36;
+    let firstSubTitleY = 36;
 
     let lastTableFinalY = firstSubTitleY;
-// firstSubTitleY +=15;
+    // firstSubTitleY +=15;
     let startY = lastTableFinalY + 13; // Start table 20mm below the customer name
 
     pdf.setFontSize(8);
     pdf.setTextColor(0, 0, 0); // Black text
     const cutoffDate = PDFUtility.FormatColon(this.translatedLangText.CLEANING_PERIOD, this.date); // Replace with your actual cutoff date
-    
-     const subtitlePos=0;
-    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-    this.translate, reportTitle, '',subtitlePos);
+
+    const subtitlePos = 0;
+    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, reportTitle, '', subtitlePos);
     startPostY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
     // startPostY+=1;
 
@@ -813,107 +819,111 @@ async exportToPDF_r2(groups: TariffRepairGroup[],fileName: string = 'document.pd
     let index = 1;
     var grps = this.mergeTariffRepairGroups(groups);
     for (let n = 0; n < grps.length; n++) {
-     
-     
-      
+
+
+
       let group = grps[n];
-     
-     // lastTableFinalY += 7;
-    //  startY = lastTableFinalY + 8;
+
+      // lastTableFinalY += 7;
+      //  startY = lastTableFinalY + 8;
       // pdf.setFontSize(8);
       // pdf.setTextColor(0, 0, 0); // Black text
       //pdf.text(`${cust.cargo}  ${this.translatedLangText.UN_NO}:  ${}  ${'Cleaning Process'}: Process 1`, leftMargin, lastTableFinalY); // Add customer name 10mm below the last table
-      
+
       var unNo;
       var process;
       for (let i = 0; i < (group.subgroups?.length || 0); i++) {
         var itm = group.subgroups?.[i];
-         const data: any[][] = itm.items.map((item) => {
-                var itm:any = item;
-                const row = [
-                    index++, // increment index for each item
-                    // itm.group_name_desc||"",
-                    itm.subgroup_name_desc||"",
-                    item.alias,
-                    `${item.length || ""} ${item.length_unit_cv || ""}`,
-                    item.labour_hour?.toFixed(2) ?? "0.00",
-                    Utility.formatNumberDisplay(item.material_cost) ?? "0.00",
-                ];
-                return row;
-            });
-       
-      //  const data: any[][] = []; // Explicitly define data as a 2D array
+        const data: any[][] = itm.items.map((item) => {
+          var itm: any = item;
+          const row = [
+            index++, // increment index for each item
+            // itm.group_name_desc||"",
+            itm.subgroup_name_desc || "",
+            item.alias,
+            `${item.length || ""} ${item.length_unit_cv || ""}`,
+            item.labour_hour?.toFixed(2) ?? "0.00",
+            Utility.formatNumberDisplay(item.material_cost) ?? "0.00",
+          ];
+          return row;
+        });
 
-      var repPage = pdf.getNumberOfPages();
-       let startY=0;
+        //  const data: any[][] = []; // Explicitly define data as a 2D array
 
-    
+        var repPage = pdf.getNumberOfPages();
+        let startY = 0;
+
+
         lastTableFinalY += 6; // 2nd table
-    
 
-      if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
-        pdf.addPage();
-        lastTableFinalY = firstSubTitleY+5; /// buffer for 2nd page onward first table's Method
-      }
-      // else if(CurrentPage!==repPage){
-      //    lastTableFinalY = firstSubTitleY+5;
-      // }
-      // else {
+
+        if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
+          pdf.addPage();
+          lastTableFinalY = firstSubTitleY + 5; /// buffer for 2nd page onward first table's Method
+        }
+        // else if(CurrentPage!==repPage){
+        //    lastTableFinalY = firstSubTitleY+5;
+        // }
+        // else {
         CurrentPage = repPage;
-      // }
-      
-      let subtitle= group.group_name_desc || group.group_name_cv;
-      lastTableFinalY+= PDFUtility.GapBetweenLeftTitleAndTable();
-      // subtitle+= ' - ' + itm.subgroup_name_desc;
-       await Utility.AddTextAtLeftCornerPage(pdf,subtitle, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize()+1,true);
+        // }
+
+        let subtitle = group.group_name_desc || group.group_name_cv;
+        lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
+        // subtitle+= ' - ' + itm.subgroup_name_desc;
+        await Utility.AddTextAtLeftCornerPage(pdf, subtitle, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize() + 1, true);
         lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
         // startY= startPostY+ PDFUtility.GapBetweenLeftTitleAndTable();
-       startY = lastTableFinalY;
-      
+        startY = lastTableFinalY;
 
-      autoTable(pdf, {
-        head: headers,
-        body: data,
-        startY: startY, // Start table at the current startY value
-        theme: 'grid',
-        margin: { top:43,  horizontal: leftMargin},
-        tableWidth: contentWidth,
-        styles: {
-          fontSize: fontSz_body,
-          minCellHeight: minHeightHeaderCol
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+        autoTable(pdf, {
+          head: headers,
+          body: data,
+          startY: startY, // Start table at the current startY value
+          theme: 'grid',
+          margin: { top: 43, horizontal: leftMargin },
+          tableWidth: contentWidth,
+          styles: {
+            fontSize: fontSz_body,
+            minCellHeight: minHeightHeaderCol
 
-        },
-        
-        columnStyles: comStyles,
-        headStyles: headStyles, // Custom header styles
-        bodyStyles: {
-          fillColor: [255, 255, 255],
-          halign: 'left', // Left-align content for body by default
-          valign: 'middle', // Vertically align content
-        },
-        didDrawPage: (data: any) => {
-          const pageCount = pdf.getNumberOfPages();
+          },
 
-          lastTableFinalY = data.cursor.y;
+          columnStyles: comStyles,
+          headStyles: headStyles, // Custom header styles
+          bodyStyles: {
+            fillColor: [255, 255, 255],
+            halign: 'left', // Left-align content for body by default
+            valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
+          },
+          didDrawPage: (data: any) => {
+            const pageCount = pdf.getNumberOfPages();
 
-          var pg = pagePositions.find(p => p.page == pageCount);
-          if (!pg) {
-            pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
-            if (pageCount > 1) {
-              // new Page (2nd Page onward) to add Report Title and date , Report title Y: top margin + 45(Company Logo:35 + space :10) , Date Y: top margin + 42 (Company Logo:35 + space :7)  
-              // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
-              // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 4, topMargin+42, 8);
-               PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-              // PDFUtility.addReportSubTitle_Portrait(pdf, cutoffDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+            lastTableFinalY = data.cursor.y;
+
+            var pg = pagePositions.find(p => p.page == pageCount);
+            if (!pg) {
+              pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
+              if (pageCount > 1) {
+                // new Page (2nd Page onward) to add Report Title and date , Report title Y: top margin + 45(Company Logo:35 + space :10) , Date Y: top margin + 42 (Company Logo:35 + space :7)  
+                // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
+                // Utility.AddTextAtRightCornerPage(pdf, cutoffDate, pageWidth, leftMargin, rightMargin + 4, topMargin+42, 8);
+                PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+                // PDFUtility.addReportSubTitle_Portrait(pdf, cutoffDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+              }
             }
-          }
-        },
-      });
-     }
+          },
+        });
+      }
     }
-      await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
-   
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
+
 
     this.generatingPdfProgress = 100;
     //pdf.save(fileName);

@@ -31,6 +31,7 @@ import { StoringOrderTankDS, StoringOrderTankItem } from 'app/data-sources/stori
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import { overflow } from 'html2canvas/dist/types/css/property-descriptors/overflow';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -1028,6 +1029,8 @@ export class YardDetailPdfComponent extends UnsubscribeOnDestroyAdapter implemen
         
               pdf.setLineWidth(0.1);
              pdf.setLineDashPattern([0.01, 0.01], 0.1);
+                 const koreanReady = KoreanFontHelper.initialize(pdf);
+             
               // Add table using autoTable plugin
               autoTable(pdf, {
                 head: headers,

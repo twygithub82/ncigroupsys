@@ -52,6 +52,7 @@ import { TariffCleaningItem } from 'app/data-sources/tariff-cleaning';
 import { CustomerCompanyCleaningCategoryItem } from 'app/data-sources/customer-company-category';
 import { PackageBufferItem } from 'app/data-sources/package-buffer';
 import { PackageDepotItem } from 'app/data-sources/package-depot';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -200,8 +201,8 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
     PACKAGE_DEPOT_COST: 'COMMON-FORM.PACKAGE-DEPOT-COST',
     IN_SURCHARGE_COST: 'COMMON-FORM.IN-SURCHARGE-COST',
     OUT_SURCHARGE_COST: 'COMMON-FORM.OUT-SURCHARGE-COST',
-    GATE_IN_COST:'COMMON-FORM.GATE-IN',
-    GATE_OUT_COST:'COMMON-FORM.GATE-OUT',
+    GATE_IN_COST: 'COMMON-FORM.GATE-IN',
+    GATE_OUT_COST: 'COMMON-FORM.GATE-OUT',
   }
 
   public lineChart2Options!: Partial<ChartOptions>;
@@ -428,7 +429,7 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
     var items = this.repData!;
     var index = 1;
     const data: any[][] = items.map((item, index) => {
-      var itm:any =item;
+      var itm: any = item;
       const row = [
         index + 1,
         item.customer_company?.name || "-",
@@ -439,7 +440,7 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
         this.parse2Decimal(item.lolo_cost || 0) || "-",
         this.parse2Decimal(item.storage_cost || 0) || "-",
         (item.free_storage || 0) || "-",
-        itm.storage_calc|| "-",
+        itm.storage_calc || "-",
         this.displayLastUpdated(item) || "-",
       ];
       return row;
@@ -454,7 +455,7 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
       this.translatedLangText.CUSTOMER,
       this.translatedLangText.PROFILE_NAME,
       `${this.translatedLangText.GATE_IN_COST} $`,
-     `${this.translatedLangText.GATE_OUT_COST} $`,
+      `${this.translatedLangText.GATE_OUT_COST} $`,
       // this.translatedLangText.IN_SURCHARGE_COST,
       // this.translatedLangText.OUT_SURCHARGE_COST,
       this.translatedLangText.PREINSPECTION_COST,
@@ -469,7 +470,7 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
     const comStyles: any = {
       0: { cellWidth: 12, valign: 'middle', halign: 'center' },    // "No."
       1: { cellWidth: 50, valign: 'middle', halign: 'left' },   // "NAME"
-      2: { cellWidth: 28, valign: 'middle', halign: 'center',minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },  // "CARGO_CLASS"
+      2: { cellWidth: 28, valign: 'middle', halign: 'center', minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },  // "CARGO_CLASS"
       3: { cellWidth: 20, valign: 'middle', halign: 'center' },  // "CARGO_UN_NO"
       4: { cellWidth: 20, valign: 'middle', halign: 'center' },   // "CARGO_METHOD "
       5: { cellWidth: 28, valign: 'middle', halign: 'center' },   // "CARGO_CATEGORY"
@@ -607,6 +608,7 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
     //       },
     //     });
     //   }
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       head: headers,
@@ -627,6 +629,10 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
         fillColor: [255, 255, 255],
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -664,7 +670,7 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
 
   async exportToPDF_r2(fileName: string = 'document.pdf') {
     this.export(this.repData!);
-   
+
 
   }
 
@@ -707,6 +713,8 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
       return row;
     });
     var sysCurrencyCode = Utility.GetSystemCurrencyCode();
+    const koreanReady = KoreanFontHelper.initialize(doc);
+
     autoTable(doc, {
       startY: lastTableFinalY,
       head: [[
@@ -733,6 +741,10 @@ export class PackageDepotCostPdfComponent extends UnsubscribeOnDestroyAdapter im
         2: { cellWidth: 20, valign: 'middle', halign: 'center' },  // "Unit"
         3: { cellWidth: 25, valign: 'middle', halign: 'center' },  // "Manhour"
         4: { cellWidth: 40, valign: 'middle', halign: 'center' }   // "Material Cost"
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (d: any) => {
         lastTableFinalY = d.cursor.y + 8;

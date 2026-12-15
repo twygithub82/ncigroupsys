@@ -46,6 +46,7 @@ import { InGateDS } from 'app/data-sources/in-gate';
 import jsPDF from 'jspdf';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import autoTable, { Styles } from 'jspdf-autotable';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 // import { fileSave } from 'browser-fs-access';
 
@@ -604,7 +605,7 @@ export class SurveyOthersPdfComponent extends UnsubscribeOnDestroyAdapter implem
       const rows: any[][] = [];
 
       const in_gate = this.igDS?.getInGateItem(item.in_gate!);
-      
+
       const out_gate = (item.out_gate?.length || 0 > 0) ? item.out_gate?.[0] : null;
 
       // 🔹 IN GATE ROW
@@ -679,6 +680,8 @@ export class SurveyOthersPdfComponent extends UnsubscribeOnDestroyAdapter implem
       valign: 'middle'
     };
 
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     autoTable(pdf, {
       head: headers,
       body: data,
@@ -698,6 +701,10 @@ export class SurveyOthersPdfComponent extends UnsubscribeOnDestroyAdapter implem
         fillColor: [255, 255, 255],
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();

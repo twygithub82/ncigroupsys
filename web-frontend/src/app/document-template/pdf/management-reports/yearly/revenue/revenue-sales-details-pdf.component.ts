@@ -50,6 +50,7 @@ import {
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export interface DialogData {
   repData: ManagementReportYearlyRevenueItem,
@@ -436,7 +437,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
       },
     },
   };
-  tickAmount: number=10;
+  tickAmount: number = 10;
 
   constructor(
     public dialogRef: MatDialogRef<RevenueYearlySalesReportDetailsPdfComponent>,
@@ -757,18 +758,18 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     let minHeightBodyCell = 5;
     let minHeightHeaderCol = 3;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Landscape();
-    let fontSz_body= PDFUtility.ContentFontSize_Landscape()
+    let fontSz_body = PDFUtility.ContentFontSize_Landscape()
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
 
-    let showPreinspectSurcharge:boolean=this.invTypes?.includes("PREINSPECTION")!;
-    let showLoloSurcharge:boolean=this.invTypes?.includes("LOLO")!;
-    let showStorageSurcharge:boolean=this.invTypes?.includes("STORAGE")!;
-    let showGateSurcharge:boolean=this.invTypes?.includes("IN_OUT")!;
-    let showResidueSurcharge:boolean=this.invTypes?.includes("RESIDUE")!;
-    let showSteamSurcharge:boolean=this.invTypes?.includes("STEAMING")!;
-    let showCleanSurcharge:boolean=this.invTypes?.includes("CLEANING")!;
-    let showRepairSurcharge:boolean =this.invTypes?.includes("REPAIR")!;
+    let showPreinspectSurcharge: boolean = this.invTypes?.includes("PREINSPECTION")!;
+    let showLoloSurcharge: boolean = this.invTypes?.includes("LOLO")!;
+    let showStorageSurcharge: boolean = this.invTypes?.includes("STORAGE")!;
+    let showGateSurcharge: boolean = this.invTypes?.includes("IN_OUT")!;
+    let showResidueSurcharge: boolean = this.invTypes?.includes("RESIDUE")!;
+    let showSteamSurcharge: boolean = this.invTypes?.includes("STEAMING")!;
+    let showCleanSurcharge: boolean = this.invTypes?.includes("CLEANING")!;
+    let showRepairSurcharge: boolean = this.invTypes?.includes("REPAIR")!;
     const reportTitle = this.GetReportTitle();
     const vAlign = "bottom"
     const headers = [[
@@ -852,16 +853,16 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
 
     const repGeneratedDate = `${this.date}`; // Replace with your actual cutoff date
     // Utility.AddTextAtCenterPage(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin + 5, startY - 3, PDFUtility.CenterSubTitleFontSize());
-     const subtitlePos = 1;
-    startY=await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin,this.translate,reportTitle,repGeneratedDate,subtitlePos);
-    startY+= PDFUtility.GapBetweenSubTitleAndTable_Landscape();
+    const subtitlePos = 1;
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, reportTitle, repGeneratedDate, subtitlePos);
+    startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
 
 
     if (this.customer) {
       // const customer = PDFUtility.FormatColon(this.translatedLangText.CUSTOMER, this.customer);
       // Utility.addText(pdf, customer, startY, leftMargin, PDFUtility.RightSubTitleFontSize());
-        const customer=`${this.customer}`;
+      const customer = `${this.customer}`;
       Utility.AddTextAtLeftCornerPage(pdf, customer, leftMargin, pageWidth, rightMargin, startY, PDFUtility.SubTitleFontSize_Landscape());
       startY += PDFUtility.GapBetweenLeftTitleAndTable();
     }
@@ -984,12 +985,14 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
       body: data,
       //startY: startY, // Start table at the current startY value
-      margin: { left: leftMargin, right: rightMargin, top: startY},
+      margin: { left: leftMargin, right: rightMargin, top: startY },
       theme: 'grid',
       styles: {
         fontSize: fontSz_body,
@@ -1004,6 +1007,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
         let totalRowIndex = data.table.body.length - 2; // Ensure the correct last row index
         let colSpan = 2;
         let averageRowIndex = data.table.body.length - 1; // Ensure the correct last row index
@@ -1060,36 +1064,37 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
               data.cell.styles.textColor = textColor;
             }
           }
-        
-        if((data.row.index==totalRowIndex ||data.row.index==averageRowIndex)){
-          data.cell.styles.fontStyle = 'bold';
-          data.cell.styles.fillColor = [231, 231, 231];
-          data.cell.styles.valign = 'middle'; // Center text vertically
-          data.cell.fontSize = 8;
-          if (data.column.index % 2 == 0 && (lastColumnIndex != data.column.index)) {
-            data.cell.colSpan = colSpan;  // Merge 4 columns into one
-            if (data.column.index === 0) data.cell.styles.halign = 'right'; // Center text horizontally
+
+          if ((data.row.index == totalRowIndex || data.row.index == averageRowIndex)) {
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fillColor = [231, 231, 231];
+            data.cell.styles.valign = 'middle'; // Center text vertically
+            data.cell.fontSize = 8;
+            if (data.column.index % 2 == 0 && (lastColumnIndex != data.column.index)) {
+              data.cell.colSpan = colSpan;  // Merge 4 columns into one
+              if (data.column.index === 0) data.cell.styles.halign = 'right'; // Center text horizontally
+
+            }
 
           }
+          // else if (depotCell.includes(data.column.index))
+          // {
+          //   var dpWidth=10
+          //   data.cell.colSpan = colSpan;
+          //   data.column.width = `${dpWidth}px`;  // Add unit
+          //   data.column.minWidth = dpWidth;
+          //   data.column.maxWidth = dpWidth;
+          // }
 
+          if (((data.row.index == totalRowIndex) || (data.row.index == averageRowIndex))
+            && (data.column.index % 2 == 1)//((data.column.index > 0 && data.column.index < colSpan)||(data.column.index%2==))
+          ) {
+            data.cell.text = ''; // Remove text from hidden columns
+            data.cell.colSpan = 0; // Hide these columns
+          }
         }
-        // else if (depotCell.includes(data.column.index))
-        // {
-        //   var dpWidth=10
-        //   data.cell.colSpan = colSpan;
-        //   data.column.width = `${dpWidth}px`;  // Add unit
-        //   data.column.minWidth = dpWidth;
-        //   data.column.maxWidth = dpWidth;
-        // }
-
-        if (((data.row.index == totalRowIndex) || (data.row.index == averageRowIndex))
-          && (data.column.index % 2 == 1)//((data.column.index > 0 && data.column.index < colSpan)||(data.column.index%2==))
-        ) {
-          data.cell.text = ''; // Remove text from hidden columns
-          data.cell.colSpan = 0; // Hide these columns
-        }
-      }
       },
+     
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -1099,8 +1104,8 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
         if (!pg) {
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
-             PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-            PDFUtility.addReportSubTitle_Landscape(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+            PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportSubTitle_Landscape(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin, subtitlePos);
             // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
             // Utility.AddTextAtCenterPage(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin + 5, startY - 3, PDFUtility.CenterSubTitleFontSize());
           }
@@ -1123,7 +1128,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
 
 
 
- this.lineChartOptions.series = series;
+    this.lineChartOptions.series = series;
     this.lineChartOptions.colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f",
       "#bcbd22", "#17becf", "#393b79", "#637939", "#8c6d31", "#843c39", "#7b4173"];
 
@@ -1137,7 +1142,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     var indx = 0;
     if (!showPreinspectSurcharge) {
       var lbl = "Pre-Inspection";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1156,7 +1161,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     }
     if (!showLoloSurcharge) {
       var lbl = "LOLO";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1176,7 +1181,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
 
     if (!showStorageSurcharge) {
       var lbl = "Storage";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1195,7 +1200,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     }
     if (!showGateSurcharge) {
       var lbl = "Gate Surcharge";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1214,7 +1219,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     }
     if (!showSteamSurcharge) {
       var lbl = "Steam";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1233,7 +1238,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     }
     if (!showResidueSurcharge) {
       var lbl = "Residue";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1270,7 +1275,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     }
     if (!showRepairSurcharge) {
       var lbl = "Repair";
-       this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
+      this.lineChartOptions.series = this.lineChartOptions.series.filter((s: { name: string }) => ![lbl].includes(s.name));
       // var s = series.filter((s: { name: string }) => [lbl].includes(s.name));
       // ds.push({
       //   label: lbl,
@@ -1295,84 +1300,84 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
     // 2️⃣ Add +2
     this.tickAmount = maxValue + 1;
 
-     await this.chartLine.updateOptions({
-        series: [...this.lineChartOptions.series!],   // ✅ keep your line data
-        xaxis: {
-          categories: [...catgries]                   // ✅ new X-axis values
-        },
-        colors: [...this.lineChartOptions.colors],
-        yaxis: {
-          // tickAmount: this.tickAmount,
-          forceNiceScale: true,
-          labels: {
-            formatter: (val: number) => Math.round(val)
-          }
+    await this.chartLine.updateOptions({
+      series: [...this.lineChartOptions.series!],   // ✅ keep your line data
+      xaxis: {
+        categories: [...catgries]                   // ✅ new X-axis values
+      },
+      colors: [...this.lineChartOptions.colors],
+      yaxis: {
+        // tickAmount: this.tickAmount,
+        forceNiceScale: true,
+        labels: {
+          formatter: (val: number) => Math.round(val)
         }
-      }, true, false);  // second arg: redrawPaths=true, third: animate=true
-
-
-
-      if(prcss.length==1){
-        prcss =   catgries;
-        prcsValues = series[0].data;
       }
-
-       this.pieChartOptions.labels = prcss;
-      this.pieChartOptions.series2 = prcsValues;
+    }, true, false);  // second arg: redrawPaths=true, third: animate=true
 
 
-      await this.chartPie.updateOptions({
-        series2: [...this.pieChartOptions.series2!],   // ✅ keep your line data
-        colors: [...this.lineChartOptions.colors],
-        labels: [...this.pieChartOptions.labels]
-      }, true, false);  // second arg: redrawPaths=true, third: animate=true
+
+    if (prcss.length == 1) {
+      prcss = catgries;
+      prcsValues = series[0].data;
+    }
+
+    this.pieChartOptions.labels = prcss;
+    this.pieChartOptions.series2 = prcsValues;
 
 
-    
+    await this.chartPie.updateOptions({
+      series2: [...this.pieChartOptions.series2!],   // ✅ keep your line data
+      colors: [...this.lineChartOptions.colors],
+      labels: [...this.pieChartOptions.labels]
+    }, true, false);  // second arg: redrawPaths=true, third: animate=true
 
-  
-    
 
-   
 
-     await new Promise(resolve => setTimeout(resolve, 100)); // wait for re-render
+
+
+
+
+
+
+    await new Promise(resolve => setTimeout(resolve, 100)); // wait for re-render
     //this.pieChartOptions.colors=this.colors;
 
 
     // setTimeout(async () => {
 
-      // this.chartLine.
-      startY = lastTableFinalY + 10;
-      let chartContentWidth = pageWidth - leftMargin - rightMargin;
-      chartContentWidth =chartContentWidth*0.8;
-      const cardElements = this.pdfTable.nativeElement.querySelectorAll('.card');
-      for (var i = 0; i < cardElements.length; i++) {
-        {
-          pdf.addPage();
-          // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
-          PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-          startY= PDFUtility.addReportSubTitle_Landscape(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin,subtitlePos);
-          startY+= PDFUtility.GapBetweenSubTitleAndTable_Landscape();
-          pagePositions.push({ page: pdf.getNumberOfPages(), x: 0, y: 0 });
-          // startY = topMargin + 50;
-        }
-        const card1 = cardElements[i];
-        await Utility.DrawCardForImageAtCenterPage(pdf, card1, pageWidth, leftMargin, rightMargin, startY, chartContentWidth, this.imageQuality);
-        // const canvas1 = await html2canvas(card1, { scale: scale });
-        // Utility.DrawImageAtCenterPage(pdf,canvas1,pageWidth,leftMargin,rightMargin,startY,chartContentWidth, this.imageQuality);
-
+    // this.chartLine.
+    startY = lastTableFinalY + 10;
+    let chartContentWidth = pageWidth - leftMargin - rightMargin;
+    chartContentWidth = chartContentWidth * 0.8;
+    const cardElements = this.pdfTable.nativeElement.querySelectorAll('.card');
+    for (var i = 0; i < cardElements.length; i++) {
+      {
+        pdf.addPage();
+        // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 45);
+        PDFUtility.addReportTitle_Landscape(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+        startY = PDFUtility.addReportSubTitle_Landscape(pdf, repGeneratedDate, pageWidth, leftMargin, rightMargin, subtitlePos);
+        startY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
+        pagePositions.push({ page: pdf.getNumberOfPages(), x: 0, y: 0 });
+        // startY = topMargin + 50;
       }
+      const card1 = cardElements[i];
+      await Utility.DrawCardForImageAtCenterPage(pdf, card1, pageWidth, leftMargin, rightMargin, startY, chartContentWidth, this.imageQuality);
+      // const canvas1 = await html2canvas(card1, { scale: scale });
+      // Utility.DrawImageAtCenterPage(pdf,canvas1,pageWidth,leftMargin,rightMargin,startY,chartContentWidth, this.imageQuality);
+
+    }
 
 
-    
 
-       await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
 
-      
-      this.generatingPdfLoadingSubject.next(false);
-      Utility.previewPDF(pdf, `${this.GetReportTitle()}.pdf`);
-      this.dialogRef.close();
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
+
+
+    this.generatingPdfLoadingSubject.next(false);
+    Utility.previewPDF(pdf, `${this.GetReportTitle()}.pdf`);
+    this.dialogRef.close();
 
     // }, 100);
 
@@ -1537,8 +1542,8 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
       },
       markers: {
         size: 6,
-         radius: 12,       // 0 = square, 50% or high value = circle
-         shape: "square",  // optional custom shape (circle/square/rect)
+        radius: 12,       // 0 = square, 50% or high value = circle
+        shape: "square",  // optional custom shape (circle/square/rect)
       },
       chart: {
         height: 450,
@@ -1568,7 +1573,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
 
     };
 
-      this.lineChartOptions = {
+    this.lineChartOptions = {
 
       chart: {
         height: 350,
@@ -1581,8 +1586,8 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
         },
         foreColor: '#9aa0ac',
       },
-        colors: ["#1f77b4", "#181716ff", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f",
-       "#bcbd22", "#17becf", "#393b79", "#637939", "#8c6d31", "#843c39", "#7b4173"],
+      colors: ["#1f77b4", "#181716ff", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f",
+        "#bcbd22", "#17becf", "#393b79", "#637939", "#8c6d31", "#843c39", "#7b4173"],
       dataLabels: {
         enabled: true,
       },
@@ -1608,8 +1613,8 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
       },
       markers: {
         size: 6,
-         radius: 12,       // 0 = square, 50% or high value = circle
-         shape: "square",  // optional custom shape (circle/square/rect)
+        radius: 12,       // 0 = square, 50% or high value = circle
+        shape: "square",  // optional custom shape (circle/square/rect)
       },
       xaxis: {
         categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
@@ -1620,7 +1625,7 @@ export class RevenueYearlySalesReportDetailsPdfComponent extends UnsubscribeOnDe
         },
       },
       yaxis: {
-      
+
         labels: {
           formatter: function (val: number) {
             return Number.isInteger(val) ? Math.round(val) : '';

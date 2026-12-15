@@ -47,6 +47,7 @@ import { BarChartModule, Color, LegendPosition, ScaleType } from '@swimlane/ngx-
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import { sum } from 'd3';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export type HorizontalBarOptions = {
   showXAxis?: boolean;
@@ -836,7 +837,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
 
@@ -861,7 +862,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
       fillColor: [211, 211, 211], // Background color
       textColor: 0, // Text color (white)
       fontStyle: "bold", // Valid fontStyle value
-      fontSize:fontSz_hdr,
+      fontSize: fontSz_hdr,
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: 201,
@@ -885,11 +886,11 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
 
     const invDate = PDFUtility.FormatColon(this.translatedLangText.INVENTORY_PERIOD, this.date); // Replace with your actual cutoff date
     // Utility.AddTextAtRightCornerPage(pdf, invDate, pageWidth, leftMargin, rightMargin + 5, lastTableFinalY + 8, 8)
-    const subtitlePos=0;
-    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-    this.translate, reportTitle, invDate,subtitlePos);
-     startPostY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
-    
+    const subtitlePos = 0;
+    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, reportTitle, invDate, subtitlePos);
+    startPostY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
+
 
     if (this.report_inventory.length > 0) {
       if ((this.report_inventory[0].opening_balance?.length || 0) > 0) {
@@ -910,30 +911,32 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
           5: { halign: 'center', cellWidth: 30, minCellHeight: minHeightBodyCell },
         };
         idx = 0;
-        var sumInGate :number =0;
-        var sumOutGate :number =0;
-        var sumOpenBal:number =0;
-        var sumCloseBal:number =0;
+        var sumInGate: number = 0;
+        var sumOutGate: number = 0;
+        var sumOpenBal: number = 0;
+        var sumCloseBal: number = 0;
         const subData: any[][] = [];
         for (let n = 0; n < (this.report_inventory[0].opening_balance?.length || 0); n++) {
           //let startY = lastTableFinalY + 15; // Start Y position for the current table
           let itm = this.report_inventory[0].opening_balance?.[n];
-          sumInGate+=itm?.in_count || 0;
-          sumOutGate+=itm?.out_count || 0;
-          sumOpenBal+=itm?.open_balance || 0;
-          sumCloseBal+=this.displayClosingBalanceForYard(itm)||0;
+          sumInGate += itm?.in_count || 0;
+          sumOutGate += itm?.out_count || 0;
+          sumOpenBal += itm?.open_balance || 0;
+          sumCloseBal += this.displayClosingBalanceForYard(itm) || 0;
           subData.push([
             (++idx).toString(), this.DisplayYard(String(itm!.yard!)) || "", itm!.open_balance || "0",
             itm!.in_count || "0", itm!.out_count || "0", this.displayClosingBalanceForYard(itm) || "0"
           ]);
         }
         subData.push([this.translatedLangText.TOTAL, "", sumOpenBal, sumInGate,
-        sumOutGate, sumCloseBal]);
-        startY=startPostY;  
+          sumOutGate, sumCloseBal]);
+        startY = startPostY;
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         autoTable(pdf, {
           head: subHeaders,
           body: subData,
-          startY: startY , // Start table at the current startY value
+          startY: startY, // Start table at the current startY value
           margin: { left: leftMargin, right: rightMargin },
           theme: 'grid',
           styles: {
@@ -948,6 +951,9 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
             //valign: 'middle', // Vertically align content
           },
           didParseCell: (data: any) => {
+             
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
             let lastRowIndex = data.table.body.length - 1; // Ensure the correct last row index
             if (data.row.index === lastRowIndex) {
               data.cell.styles.fillColor = [221, 221, 221]; // Light gray background
@@ -973,8 +979,8 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
               pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
               if (pageCount > 1) {
                 // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 5);
-                 PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-                PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+                PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+                PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin, subtitlePos);
               }
             }
           },
@@ -995,6 +1001,8 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     }
 
     data.push([this.translatedLangText.TOTAL, "", "", this.displayTotalInGate(), this.displayTotalOutGate()]);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
+
     autoTable(pdf, {
       head: headers,
       body: data,
@@ -1005,7 +1013,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
         fontSize: fontSz_body,
         minCellHeight: minHeightHeaderCol
       },
-      tableWidth:contentWidth,
+      tableWidth: contentWidth,
       columnStyles: comStyles,
       headStyles: headStyles, // Custom header styles
       bodyStyles: {
@@ -1014,6 +1022,9 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+        
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
         if (data.table.body.length === 0) return;
         let lastRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         if (data.row.index === lastRowIndex) {
@@ -1030,6 +1041,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
         //   data.cell.colSpan = 0; // Hide these columns
         // }
       },
+
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -1048,22 +1060,21 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
 
     var bufferTable = 50;
     var addPage = false;
-    var startPosY=lastTableFinalY;
-    startPosY+=10;
-    if(lastTableFinalY+bufferTable > pdf.internal.pageSize.height)
-      {
-        addPage=true;
-        startPosY=-1;
-      } 
+    var startPosY = lastTableFinalY;
+    startPosY += 10;
+    if (lastTableFinalY + bufferTable > pdf.internal.pageSize.height) {
+      addPage = true;
+      startPosY = -1;
+    }
     // pdf.addPage();
 
     // await this.AddOverviewSummary_r1(pdf, lastTableFinalY, pageNumber, pageWidth, pageHeight, rightMargin, leftMargin, 
-      // minHeightBodyCell, minHeightHeaderCol, bottomMargin, pagePositions,startPosY,addPage);
-      // await this.AddOverviewSummary_r2(pdf, topMargin, pageNumber, pageWidth, pageHeight, rightMargin, leftMargin, 
-      //   minHeightBodyCell, minHeightHeaderCol, bottomMargin, pagePositions);
+    // minHeightBodyCell, minHeightHeaderCol, bottomMargin, pagePositions,startPosY,addPage);
+    // await this.AddOverviewSummary_r2(pdf, topMargin, pageNumber, pageWidth, pageHeight, rightMargin, leftMargin, 
+    //   minHeightBodyCell, minHeightHeaderCol, bottomMargin, pagePositions);
 
-     await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
 
     // const totalPages = pdf.getNumberOfPages();
 
@@ -1091,14 +1102,14 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     pageWidth: number, pageHeight: number,
     rightMargin: number, leftMargin: number,
     minHeightBodyCell: number, minHeightHeaderCol: number,
-    bottomMargin: number, pagePositions: any[],startPosY:number=-1,
-    newPage:boolean=false
-    ) {
+    bottomMargin: number, pagePositions: any[], startPosY: number = -1,
+    newPage: boolean = false
+  ) {
     const tablewidth = 10;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
     const bufferContent = 8;
-    const contentWidth = pageWidth - leftMargin - rightMargin ;
+    const contentWidth = pageWidth - leftMargin - rightMargin;
     const chartContentWidth = contentWidth;
     const reportTitle = this.GetReportTitle();
     // const headers = [[
@@ -1112,7 +1123,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
       fillColor: [211, 211, 211], // Background color
       textColor: 0, // Text color (white)
       fontStyle: "bold", // Valid fontStyle value
-      fontSize:fontSz_hdr,
+      fontSize: fontSz_hdr,
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: 201,
@@ -1130,21 +1141,21 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     pagePositions.push({ page: pageNumber, x: pageWidth - rightMargin, y: pageHeight - bottomMargin / 1.5 });
     var gap = 8;
 
-    let lastTableFinalY = startPosY===-1?40:startPosY;
-    let startY=lastTableFinalY;
+    let lastTableFinalY = startPosY === -1 ? 40 : startPosY;
+    let startY = lastTableFinalY;
 
-    if(newPage){
+    if (newPage) {
       pdf.addPage();
-    const invDate = `${this.translatedLangText.INVENTORY_PERIOD}:  ${this.date}`; // Replace with your actual cutoff date
-    // Utility.AddTextAtRightCornerPage(pdf, invDate, pageWidth, leftMargin, rightMargin + (bufferContent / 2), lastTableFinalY + 8, 8)
-    // const subtitlePos=0;
-    // let startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-    // this.translate, reportTitle, invDate,subtitlePos);
-    // startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
-    const subtitlePos=0;
-    PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-   let startY= PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin,subtitlePos);
-    startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
+      const invDate = `${this.translatedLangText.INVENTORY_PERIOD}:  ${this.date}`; // Replace with your actual cutoff date
+      // Utility.AddTextAtRightCornerPage(pdf, invDate, pageWidth, leftMargin, rightMargin + (bufferContent / 2), lastTableFinalY + 8, 8)
+      // const subtitlePos=0;
+      // let startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
+      // this.translate, reportTitle, invDate,subtitlePos);
+      // startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
+      const subtitlePos = 0;
+      PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+      let startY = PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin, subtitlePos);
+      startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
     }
 
     // let startY = lastTableFinalY + 10;
@@ -1169,6 +1180,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
 
     const data: any[][] = [];
     data.push([this.displayOpeningBalance(), this.displayTotalInGate(), this.displayTotalOutGate(), this.displayClosingBalance()]);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     //var bufferX:number =65;
     autoTable(pdf, {
@@ -1182,13 +1194,17 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
         minCellHeight: minHeightHeaderCol
 
       },
-      tableWidth:contentWidth,
+      tableWidth: contentWidth,
       columnStyles: comStyles,
       headStyles: headStyles, // Custom header styles
       bodyStyles: {
         fillColor: [255, 255, 255],
         halign: 'center', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -1205,7 +1221,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     var bufferY: number = 10;
     var bufferX: number = 5;
     startY = lastTableFinalY + bufferY;
-   
+
 
   }
 
@@ -1214,12 +1230,12 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     rightMargin: number, leftMargin: number,
     minHeightBodyCell: number, minHeightHeaderCol: number,
     bottomMargin: number, pagePositions: any[]
-    ) {
+  ) {
     const tablewidth = 10;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
     const bufferContent = 8;
-    const contentWidth = pageWidth - leftMargin - rightMargin ;
+    const contentWidth = pageWidth - leftMargin - rightMargin;
     const chartContentWidth = contentWidth;
     const reportTitle = this.GetReportTitle();
     // const headers = [[
@@ -1233,7 +1249,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
       fillColor: [211, 211, 211], // Background color
       textColor: 0, // Text color (white)
       fontStyle: "bold", // Valid fontStyle value
-      fontSize:fontSz_hdr,
+      fontSize: fontSz_hdr,
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: 201,
@@ -1262,12 +1278,12 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     // let startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
     // this.translate, reportTitle, invDate,subtitlePos);
     // startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
-    const subtitlePos=0;
+    const subtitlePos = 0;
     PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-   let startY= PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+    let startY = PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin, subtitlePos);
     startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
- const pageCount = pdf.getNumberOfPages();
- pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
+    const pageCount = pdf.getNumberOfPages();
+    pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
     // let startY = lastTableFinalY + 10;
     // let startX = pageWidth - rightMargin - tablewidth;
 
@@ -1331,8 +1347,8 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
 
       const card = cardElements[0];
 
-      startY= await Utility.DrawCardForImageAtCenterPage(pdf, card, pageWidth, leftMargin, rightMargin, startY, chartContentWidth, this.imageQuality);
-      
+      startY = await Utility.DrawCardForImageAtCenterPage(pdf, card, pageWidth, leftMargin, rightMargin, startY, chartContentWidth, this.imageQuality);
+
     }
 
 
@@ -1345,12 +1361,12 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     rightMargin: number, leftMargin: number,
     minHeightBodyCell: number, minHeightHeaderCol: number,
     bottomMargin: number, pagePositions: any[]
-    ) {
+  ) {
     const tablewidth = 10;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
     const bufferContent = 8;
-    const contentWidth = pageWidth - leftMargin - rightMargin ;
+    const contentWidth = pageWidth - leftMargin - rightMargin;
     const chartContentWidth = contentWidth;
     const reportTitle = this.GetReportTitle();
     // const headers = [[
@@ -1364,7 +1380,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
       fillColor: [211, 211, 211], // Background color
       textColor: 0, // Text color (white)
       fontStyle: "bold", // Valid fontStyle value
-      fontSize:fontSz_hdr,
+      fontSize: fontSz_hdr,
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: 201,
@@ -1393,9 +1409,9 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     // let startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
     // this.translate, reportTitle, invDate,subtitlePos);
     // startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
-    const subtitlePos=0;
+    const subtitlePos = 0;
     PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-   let startY= PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+    let startY = PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin, subtitlePos);
     startY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
 
     // let startY = lastTableFinalY + 10;
@@ -1420,6 +1436,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
 
     const data: any[][] = [];
     data.push([this.displayOpeningBalance(), this.displayTotalInGate(), this.displayTotalOutGate(), this.displayClosingBalance()]);
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     //var bufferX:number =65;
     autoTable(pdf, {
@@ -1433,7 +1450,7 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
         minCellHeight: minHeightHeaderCol
 
       },
-      tableWidth:contentWidth,
+      tableWidth: contentWidth,
       columnStyles: comStyles,
       headStyles: headStyles, // Custom header styles
       bodyStyles: {
@@ -1441,6 +1458,11 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
         halign: 'center', // Left-align content for body by default
         valign: 'middle', // Vertically align content
       },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
+      },
+
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();
 
@@ -1459,13 +1481,13 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
     // if (cardElements.length > 0) {
 
 
-      // const card = cardElements[0];
+    // const card = cardElements[0];
 
-      // startY= await Utility.DrawCardForImageAtCenterPage(pdf, card, pageWidth, leftMargin, rightMargin, startY, chartContentWidth, this.imageQuality);
-      // const canvas = await html2canvas(card, { scale: 1.5 });
-      // let imgData = canvas.toDataURL('image/JPEG', this.imageQuality);
-      // const imgHeight = (canvas.height * chartContentWidth) / canvas.width;
-      // pdf.addImage(imgData, 'JPG', leftMargin , startY, chartContentWidth, imgHeight);
+    // startY= await Utility.DrawCardForImageAtCenterPage(pdf, card, pageWidth, leftMargin, rightMargin, startY, chartContentWidth, this.imageQuality);
+    // const canvas = await html2canvas(card, { scale: 1.5 });
+    // let imgData = canvas.toDataURL('image/JPEG', this.imageQuality);
+    // const imgHeight = (canvas.height * chartContentWidth) / canvas.width;
+    // pdf.addImage(imgData, 'JPG', leftMargin , startY, chartContentWidth, imgHeight);
     // }
 
 
@@ -2306,12 +2328,12 @@ export class DailyDetailSummaryPdfComponent extends UnsubscribeOnDestroyAdapter 
       }
       this.barChartOptions.plotOptions = {
         bar: {
-         columnWidth: '8%',  // make bars thinner
-        //  borderRadius: 4,
-            barHeight: '70%',     // only applies if horizontal
+          columnWidth: '8%',  // make bars thinner
+          //  borderRadius: 4,
+          barHeight: '70%',     // only applies if horizontal
           distributed: false,   // keep consistent width
           dataLabels: {
-          position: 'top',    // labels on top
+            position: 'top',    // labels on top
           }
         }
       };

@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS, StoringOrderTankItem } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -250,7 +251,7 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
     INVENTORY_DATE: 'COMMON-FORM.INVENTORY-DATE',
     LOCATION: 'COMMON-FORM.LOCATION',
     YARD_DETAIL_REPORT: 'COMMON-FORM.YARD-DETAIL-REPORT',
-    S_N:'COMMON-FORM.S_N',
+    S_N: 'COMMON-FORM.S_N',
   }
 
 
@@ -485,7 +486,7 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
   }
 
 
-  displayTankPurpose(sot: any){
+  displayTankPurpose(sot: any) {
     return this.sotDS.displayTankPurpose(sot, this.getPurposeOptionDescription.bind(this), true);
   }
 
@@ -651,8 +652,8 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
     let tableHeaderHeight = 12;
     let tableRowHeight = 8.5;
     let minHeightHeaderCol = 3;
-    let fontSz_hdr = PDFUtility.TableContentFontSizeXS_Landscape()-0.5;
-    let fontSz_body= PDFUtility.TableContentFontSizeXS_Landscape() - 0.5;
+    let fontSz_hdr = PDFUtility.TableContentFontSizeXS_Landscape() - 0.5;
+    let fontSz_body = PDFUtility.TableContentFontSizeXS_Landscape() - 0.5;
     let minHeightBodyCell = 5;
 
     const pagePositions: { page: number; x: number; y: number }[] = [];
@@ -691,7 +692,7 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
 
     // await Utility.addHeaderWithCompanyLogo_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, this.translate);
     // await Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin + 40);
-   
+
     // Variable to store the final Y position of the last table
     let lastTableFinalY = 40;
 
@@ -704,7 +705,7 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
       5: { halign: 'center', valign: 'middle', cellWidth: 12, minCellHeight: minHeightBodyCell },
       6: { halign: 'center', valign: 'middle', cellWidth: 16, minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },
       //7: { halign: 'left', valign: 'middle', cellWidth: 55, minCellHeight: minHeightBodyCell },
-      7: { halign: 'left', valign: 'middle',  overflow: 'ellipsize'},
+      7: { halign: 'left', valign: 'middle', overflow: 'ellipsize' },
       8: { halign: 'center', valign: 'middle', cellWidth: 13, minCellHeight: minHeightBodyCell },
       9: { halign: 'center', valign: 'middle', cellWidth: 18, minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },
       10: { halign: 'center', valign: 'middle', cellWidth: 12, minCellHeight: minHeightBodyCell },
@@ -714,15 +715,15 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
       14: { halign: 'center', valign: 'middle', cellWidth: 14, minCellHeight: minHeightBodyCell },
       15: { halign: 'center', valign: 'middle', cellWidth: 17, minCellHeight: minHeightBodyCell },
       //16: { halign: 'left', valign: 'middle', cellWidth: 18, minCellHeight: minHeightBodyCell },
-      16: { halign: 'left', valign: 'middle', cellWidth: 18, minCellHeight: minHeightBodyCell, overflow: 'ellipsize'},
+      16: { halign: 'left', valign: 'middle', cellWidth: 18, minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },
       17: { halign: 'center', valign: 'middle', cellWidth: 14, minCellHeight: minHeightBodyCell },
 
     };
 
     const subtitlePos = 1;
-    let startPosY=await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin,this.translate,reportTitle,'');
-    startPosY+= (PDFUtility.GapBetweenSubTitleAndTable_Landscape());
+    let startPosY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, reportTitle, '');
+    startPosY += (PDFUtility.GapBetweenSubTitleAndTable_Landscape());
 
     // lastTableFinalY +=8;
     var CurrentPage = 1;
@@ -748,7 +749,7 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
       var repPage = pdf.getNumberOfPages();
       // if(repPage==1)lastTableFinalY=45;
 
-      if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + 25 + topMargin+bottomMargin)) {
+      if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + 25 + topMargin + bottomMargin)) {
         pdf.addPage();
         lastTableFinalY = startPosY;
       }
@@ -756,15 +757,15 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
         CurrentPage = repPage;
       }
 
-     // lastTableFinalY += 8;
+      // lastTableFinalY += 8;
       // pdf.setFontSize(10);
       // pdf.setTextColor(0, 0, 0); // Black text
       // pdf.text(`${this.translatedLangText.CUSTOMER} : ${cust.customer}`, leftMargin, lastTableFinalY); // Add customer name 10mm below the last table
       // lastTableFinalY += 3;
-      Utility.AddTextAtLeftCornerPage(pdf,`${cust.customer}`,pageWidth,leftMargin,rightMargin,lastTableFinalY,PDFUtility.RightSubTitleFontSize());
-     let  startY=PDFUtility.GapBetweenLeftTitleAndTable();
-     startY+=startPosY;
-     lastTableFinalY+=PDFUtility.GapBetweenLeftTitleAndTable();
+      Utility.AddTextAtLeftCornerPage(pdf, `${cust.customer}`, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize());
+      let startY = PDFUtility.GapBetweenLeftTitleAndTable();
+      startY += startPosY;
+      lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
       if ((cust.yards?.length || 0) > 0) {
         // lastTableFinalY+=5;
         // pdf.setFontSize(8);
@@ -793,12 +794,14 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
           body: data,
           // startY: startY, // Start table at the current startY value
-          margin: { left: leftMargin, top:startY },
+          margin: { left: leftMargin, top: startY },
           theme: 'grid',
           styles: {
             fontSize: fontSz_body,
@@ -812,6 +815,10 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
             fillColor: [255, 255, 255],
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
+          },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
           },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
@@ -831,9 +838,9 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
       }
     }
 
-    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin, this.translate,pagePositions,true);
-    
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions, true);
+
     // const totalPages = pdf.getNumberOfPages();
 
     // for (const { page, x, y } of pagePositions) {
@@ -1216,7 +1223,7 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
 
   DisplayLastTest(sot: StoringOrderTankItem): string {
     var lastTest: string = '';
-    lastTest =Utility.DisplayLastTest(sot);
+    lastTest = Utility.DisplayLastTest(sot);
     // this.removeDeletedInGateAndOutGate(sot);
 
     // if (sot.in_gate?.length) {
@@ -1280,13 +1287,12 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
     return `${repCustomer.code}(${repCustomer.customer})`
   }
 
-  DisplayEIRNo(sot:StoringOrderTankItem)
-  {
-    return `${sot.in_gate?.[0]?.eir_no||""}`;
+  DisplayEIRNo(sot: StoringOrderTankItem) {
+    return `${sot.in_gate?.[0]?.eir_no || ""}`;
   }
 
   DisplayOwner(sot: StoringOrderTankItem) {
-    return `${sot.customer_company?.code||""}`
+    return `${sot.customer_company?.code || ""}`
   }
 
   DisplayNextTest(sot: StoringOrderTankItem): string {
@@ -1296,12 +1302,12 @@ export class YardDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapter
     // var next_test_dt: Date = new Date();
     // this.removeDeletedInGateAndOutGate(sot);
     // if (sot.in_gate?.length) {
-        
+
     //     if(sot.in_gate?.[0]?.in_gate_survey?.test_dt)
     //     {
     //       next_test_dt = Utility.convertDate(sot.in_gate?.[0]?.in_gate_survey?.test_dt) as Date||new Date();
     //     }
-        
+
     //     next_test_dt.setMonth(next_test_dt.getMonth() + (yearsToAdd * 12));
     //    // nextTest = sot.in_gate?.[0]?.in_gate_survey?.test_class_cv||"";
     //     nextTest +=  ` ${Utility.convertDateToStr_MonthYear(next_test_dt)}`;//` ${Utility.convertDateToStr(next_test_dt)}`;

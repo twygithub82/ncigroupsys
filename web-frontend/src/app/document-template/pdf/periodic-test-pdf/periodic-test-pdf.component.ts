@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS, StoringOrderTankItem } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -344,7 +345,7 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
     await this.getCodeValuesData();
     this.report_customer_inventory = this.data.report_inventory;
     this.date = this.data.date;
-   await this.onDownloadClick();
+    await this.onDownloadClick();
   }
 
   async getImageBase64(url: string): Promise<string> {
@@ -518,7 +519,7 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
 
   async onDownloadClick() {
     //this.exportToPDF();
-   await  this.exportToPDF_r1();
+    await this.exportToPDF_r1();
   }
 
   downloadFile(blob: Blob, fileName: string) {
@@ -535,7 +536,7 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
 
   @ViewChild('pdfTable') pdfTable!: ElementRef; // Reference to the HTML content
 
-   async exportToPDF_r1(fileName: string = 'document.pdf') {
+  async exportToPDF_r1(fileName: string = 'document.pdf') {
     const pageWidth = 210; // A4 width in mm (portrait)
     const pageHeight = 297; // A4 height in mm (portrait)
     const leftMargin = 10;
@@ -604,7 +605,7 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 4;
     let fontSz_hdr = PDFUtility.TableHeaderFontSizeXS_Landscape();
-    let fontSz_body= PDFUtility.TableContentFontSizeXS_Landscape();
+    let fontSz_body = PDFUtility.TableContentFontSizeXS_Landscape();
     // let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
     // let fontSz_body= PDFUtility.ContentFontSize_Portrait()
     const comStyles: any = {
@@ -612,14 +613,14 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
       1: { halign: 'center', valign: 'middle', cellWidth: PDFUtility.TankNo_ColWidth_Portrait() - 8, minCellHeight: minHeightBodyCell },
       2: { halign: 'center', valign: 'middle', cellWidth: 19, minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },
       3: { halign: 'center', valign: 'middle', cellWidth: 15, minCellHeight: minHeightBodyCell },
-      4: { halign: 'center', valign: 'middle', cellWidth: 13, minCellHeight: minHeightBodyCell,overflow: 'ellipsize' },
+      4: { halign: 'center', valign: 'middle', cellWidth: 13, minCellHeight: minHeightBodyCell, overflow: 'ellipsize' },
       5: { halign: 'center', valign: 'middle', cellWidth: 18, minCellHeight: minHeightBodyCell },
       6: { halign: 'center', valign: 'middle', cellWidth: 15, minCellHeight: minHeightBodyCell },
       7: { halign: 'center', valign: 'middle', cellWidth: 16, minCellHeight: minHeightBodyCell },
       8: { halign: 'center', valign: 'middle', cellWidth: 18, minCellHeight: minHeightBodyCell },
       9: { halign: 'center', valign: 'middle', cellWidth: 14, minCellHeight: minHeightBodyCell },
       10: { halign: 'center', valign: 'middle', cellWidth: 12, minCellHeight: minHeightBodyCell },
-      11: { halign: 'center', valign: 'middle',  minCellHeight: minHeightBodyCell },
+      11: { halign: 'center', valign: 'middle', minCellHeight: minHeightBodyCell },
     };
 
     //  lastTableFinalY +=8;
@@ -627,17 +628,17 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
     //  const invDate =`${this.translatedLangText.INVENTORY_DATE}:${this.date}`;
     //  Utility.AddTextAtCenterPage(pdf,invDate,pageWidth,leftMargin,rightMargin,lastTableFinalY,8);
 
-    let startPosY= await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
-       rightMargin, this.translate, reportTitle, '');
-    startPosY +=  PDFUtility.GapBetweenSubTitleAndTable_Portrait();
+    let startPosY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, reportTitle, '');
+    startPosY += PDFUtility.GapBetweenSubTitleAndTable_Portrait();
     // startPosY += PDFUtility.GapBetweenLeftTitleAndTable();  
     var CurrentPage = 1;
     var buffer = 20;
     for (let n = 0; n < this.report_customer_inventory.length; n++) {
-      let startY=0;
+      let startY = 0;
       if (n > 0) lastTableFinalY += 5; // 2nd table
       else lastTableFinalY = startPosY; // First table of the page
-      
+
       const data: any[][] = []; // Explicitly define data as a 2D array
       //let startY = lastTableFinalY + 15; // Start Y position for the current table
       let cust = this.report_customer_inventory[n];
@@ -658,23 +659,23 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
       var repPage = pdf.getNumberOfPages();
       // if(repPage==1)lastTableFinalY=45;
 
-      if ( (pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
+      if ((pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
         pdf.addPage();
-        lastTableFinalY =startPosY;// buffer for 2nd page onward first table's Method
+        lastTableFinalY = startPosY;// buffer for 2nd page onward first table's Method
       }
       else {
         CurrentPage = repPage;
       }
 
       //lastTableFinalY+=gap;
-     // lastTableFinalY += 7;
+      // lastTableFinalY += 7;
       // pdf.setFontSize(8);
       // pdf.setTextColor(0, 0, 0); // Black text
       // pdf.text(`${this.DisplayCustomerName(cust)}`, leftMargin, lastTableFinalY); // Add customer name 10mm below the last table
       // PDFUtility.addText(pdf, `${this.translatedLangText.CUSTOMER} : ${cust.customer_code ?? "-"}`, lastTableFinalY, leftMargin, 8, false);
-      var customer =this.DisplayCustomerName(cust);
+      var customer = this.DisplayCustomerName(cust);
       await Utility.AddTextAtLeftCornerPage(pdf, customer, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize());
-      
+
       if ((cust.periodic_test_due?.length || 0) > 0) {
         lastTableFinalY += 3;
         //  pdf.setFontSize(8);
@@ -698,14 +699,15 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+        const koreanReady = KoreanFontHelper.initialize(pdf);
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
           body: data,
           tableWidth: contentWidth,
-        // startY: startY, // Start table at the current startY value
+          // startY: startY, // Start table at the current startY value
           theme: 'grid',
-          margin: {left:leftMargin, top:startPosY+PDFUtility.GapBetweenLeftTitleAndTable() },
+          margin: { left: leftMargin, top: startPosY + PDFUtility.GapBetweenLeftTitleAndTable() },
           styles: {
             fontSize: fontSz_body,
             minCellHeight: minHeightHeaderCol
@@ -718,6 +720,10 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
           },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
+          },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
 
@@ -727,9 +733,9 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
             if (!pg) {
               pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
               if (pageCount > 1) {
-                 PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+                PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
                 // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin  + 45);
-               //  lastTableFinalY =45;
+                //  lastTableFinalY =45;
               }
             }
           },
@@ -740,8 +746,8 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
 
     }
 
-     await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
 
     // const totalPages = pdf.getNumberOfPages();
 
@@ -777,8 +783,8 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
     this.dialogRef.close();
   }
 
- 
-  
+
+
 
   async CopyCanvas(canvas: HTMLCanvasElement, sx: number, sy: number, sw: number, sh: number): Promise<HTMLCanvasElement> {
 
@@ -1101,7 +1107,7 @@ export class PeriodicTestDuePdfComponent extends UnsubscribeOnDestroyAdapter imp
   }
 
   DisplayEIRNo(itm: periodic_test_due_item) {
-     if (!itm?.eir_no) return '-';
+    if (!itm?.eir_no) return '-';
     return `${itm?.eir_no}`;
   }
 

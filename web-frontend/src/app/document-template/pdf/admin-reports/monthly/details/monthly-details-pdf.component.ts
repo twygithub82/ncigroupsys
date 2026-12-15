@@ -46,6 +46,7 @@ import {
   ApexYAxis,
   NgApexchartsModule,
 } from 'ng-apexcharts';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -769,6 +770,7 @@ export class MonthlyReportDetailsPdfComponent extends UnsubscribeOnDestroyAdapte
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+       const koreanReady = KoreanFontHelper.initialize(pdf);
     // startY += PDFUtility.TableStartTopBuffer();
     // Add table using autoTable plugin
     autoTable(pdf, {
@@ -791,6 +793,9 @@ export class MonthlyReportDetailsPdfComponent extends UnsubscribeOnDestroyAdapte
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+        
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
         let totalRowIndex = data.table.body.length - 2; // Ensure the correct last row index
         let averageRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         if (data.row.raw[2] == "Sunday") data.cell.styles.fillColor = [231, 231, 231];

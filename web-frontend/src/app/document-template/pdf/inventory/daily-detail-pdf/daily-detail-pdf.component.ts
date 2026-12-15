@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS, StoringOrderTankItem } from 'app/data-sources/storing-order-tank';
 import autoTable, { Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -262,7 +263,7 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
     INVENTORY_DATE: 'COMMON-FORM.INVENTORY-DATE',
     REFERENCE: 'COMMON-FORM.REFERENCE',
     OUT_GATE: 'COMMON-FORM.OUT-GATE',
-    S_N:'COMMON-FORM.S_N',
+    S_N: 'COMMON-FORM.S_N',
   }
 
 
@@ -558,7 +559,7 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 9;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Landscape();
-    let fontSz_body= PDFUtility.ContentFontSize_Landscape()
+    let fontSz_body = PDFUtility.ContentFontSize_Landscape()
     const pagePositions: { page: number; x: number; y: number }[] = [];
     //   const progressValue = 100 / cardElements.length;
 
@@ -582,7 +583,7 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
       fillColor: [211, 211, 211], // Background color
       textColor: 0, // Text color (white)
       fontStyle: "bold", // Valid fontStyle value
-      fontSize:fontSz_hdr,
+      fontSize: fontSz_hdr,
       halign: 'center', // Centering header text
       valign: 'middle',
       lineColor: 201,
@@ -628,17 +629,17 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
     pdf.setFontSize(8);
     const invDate = `${this.translatedLangText.INVENTORY_DATE}:${this.date}`;
     // Utility.AddTextAtCenterPage(pdf, invDate, pageWidth, leftMargin, rightMargin, lastTableFinalY, 8);
-     const subtitlePos=0;
-    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin, 
-    this.translate, reportTitle, invDate,subtitlePos);
+    const subtitlePos = 0;
+    let startPostY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Landscape(pdf, pageWidth, topMargin, bottomMargin, leftMargin, rightMargin,
+      this.translate, reportTitle, invDate, subtitlePos);
     startPostY += PDFUtility.GapBetweenSubTitleAndTable_Landscape();
 
     var CurrentPage = 1;
     var buffer = 20;
     for (let n = 0; n < this.report_customer_inventory.length; n++) {
-      let startY=0;
+      let startY = 0;
       if (n > 0) lastTableFinalY += 6;
-      else   lastTableFinalY =startPostY ; //1st Page 1st table
+      else lastTableFinalY = startPostY; //1st Page 1st table
       const data: any[][] = []; // Explicitly define data as a 2D array
       //let startY = lastTableFinalY + 15; // Start Y position for the current table
       let cust = this.report_customer_inventory[n];
@@ -661,24 +662,24 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
 
       if ((repPage == CurrentPage) && (pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
         pdf.addPage();
-          lastTableFinalY = startPostY; /// buffer for 2nd page onward first table's Method
+        lastTableFinalY = startPostY; /// buffer for 2nd page onward first table's Method
       }
       else {
         CurrentPage = repPage;
       }
 
 
-        var subtitle=`${cust.customer}`;
-      
-      await Utility.AddTextAtLeftCornerPage(pdf,subtitle, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize());
+      var subtitle = `${cust.customer}`;
+
+      await Utility.AddTextAtLeftCornerPage(pdf, subtitle, pageWidth, leftMargin, rightMargin, lastTableFinalY, PDFUtility.RightSubTitleFontSize());
       lastTableFinalY += PDFUtility.GapBetweenLeftTitleAndTable();
-      startY= startPostY+ PDFUtility.GapBetweenLeftTitleAndTable();
+      startY = startPostY + PDFUtility.GapBetweenLeftTitleAndTable();
 
       //lastTableFinalY+=gap;
       // pdf.setFontSize(10);
       // pdf.setTextColor(0, 0, 0); // Black text
       // pdf.text(`${this.translatedLangText.CUSTOMER} : ${cust.customer}`, leftMargin, lastTableFinalY); // Add customer name 10mm below the last table
-      
+
       if ((cust.in_gate_storing_order_tank?.length || 0) > 0) {
         lastTableFinalY += 5;
         pdf.setFontSize(8);
@@ -719,13 +720,15 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
 
         pdf.setLineWidth(0.1);
         pdf.setLineDashPattern([0.01, 0.01], 0.1);
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         // Add table using autoTable plugin
         autoTable(pdf, {
           head: headers,
           body: data,
           // startY: startY, // Start table at the current startY value
           theme: 'grid',
-          margin: { left: leftMargin,top:startY },
+          margin: { left: leftMargin, top: startY },
           styles: {
             fontSize: fontSz_body,
             minCellHeight: minHeightHeaderCol
@@ -738,6 +741,10 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
           },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
+          },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
 
@@ -748,8 +755,8 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
               pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
               if (pageCount > 1) {
                 // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin);
-                 PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-              PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+                PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+                PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin, subtitlePos);
               }
             }
           },
@@ -814,6 +821,8 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
           }
 
         }
+        const koreanReady = KoreanFontHelper.initialize(pdf);
+
         autoTable(pdf, {
           head: headers,
           body: repData,
@@ -832,6 +841,10 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
             halign: 'left', // Left-align content for body by default
             valign: 'middle', // Vertically align content
           },
+          didParseCell: (hook) => {
+            if (!koreanReady) return;
+            KoreanFontHelper.SetCellContentFont(hook);
+          },
           didDrawPage: (data: any) => {
             const pageCount = pdf.getNumberOfPages();
 
@@ -842,8 +855,8 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
               pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
               if (pageCount > 1) {
                 // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin);
-                 PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
-              PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin,subtitlePos);
+                PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+                PDFUtility.addReportSubTitle_Portrait(pdf, invDate, pageWidth, leftMargin, rightMargin, subtitlePos);
               }
             }
           },
@@ -852,8 +865,8 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
 
     }
 
-     await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-      rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
     // const totalPages = pdf.getNumberOfPages();
 
 
@@ -1341,7 +1354,7 @@ export class DailyDetailInventoryPdfComponent extends UnsubscribeOnDestroyAdapte
 
   DisplayNextTest(sot: StoringOrderTankItem): string {
     var nextTest: string = '';
-    nextTest=Utility.DisplayNextTest(sot);
+    nextTest = Utility.DisplayNextTest(sot);
     // var yearsToAdd = 2.5;
     // var next_test_dt: Date = new Date();
     // this.removeDeletedInGateAndOutGate(sot);

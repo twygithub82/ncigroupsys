@@ -45,6 +45,7 @@ import autoTable, { Styles } from 'jspdf-autotable';
 import { ModulePackageService } from 'app/services/module-package.service';
 import { PDFUtility } from 'app/utilities/pdf-utility';
 import { C } from '@angular/cdk/keycodes';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 
 export type HorizontalBarOptions = {
   showXAxis?: boolean;
@@ -792,7 +793,7 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
     let minHeightHeaderCol = 3;
     let minHeightBodyCell = 5;
     let fontSz_hdr = PDFUtility.TableHeaderFontSize_Portrait();
-    let fontSz_body= PDFUtility.ContentFontSize_Portrait()
+    let fontSz_body = PDFUtility.ContentFontSize_Portrait()
 
     const pagePositions: { page: number; x: number; y: number }[] = [];
     // const progressValue = 100 / cardElements.length;
@@ -853,17 +854,17 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
     // pdf.text(cutoffDate, pageWidth - rightMargin, lastTableFinalY + 10, { align: "right" });
     // Utility.AddTextAtRightCornerPage(pdf,cutoffDate,pageWidth,leftMargin,rightMargin+3,lastTableFinalY + 10,8);
 
-     startY= await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
-       rightMargin, this.translate, reportTitle, '');
-    startY +=  (PDFUtility.GapBetweenSubTitleAndTable_Portrait());
-    startY +=  (PDFUtility.GapBetweenLeftTitleAndTable());
+    startY = await PDFUtility.addHeaderWithCompanyLogoWithTitleSubTitle_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, reportTitle, '');
+    startY += (PDFUtility.GapBetweenSubTitleAndTable_Portrait());
+    startY += (PDFUtility.GapBetweenLeftTitleAndTable());
 
     var repPage = pdf.getNumberOfPages();
     // if(repPage==1)lastTableFinalY=45;
 
     if ((repPage == CurrentPage) && (pageHeight - bottomMargin - topMargin) < (lastTableFinalY + buffer + topMargin)) {
       pdf.addPage();
-      lastTableFinalY =startY;
+      lastTableFinalY = startY;
     }
     else {
       CurrentPage = repPage;
@@ -878,16 +879,17 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
       data.push([
         (++idx).toString(), itm.tank_no || "", this.DisplayCustomerCode(itm) || "", this.DisplayEIRNo(itm) || "",
         //this.DisplayOwner(itm) || "", 
-        this.DisplayEIRDate(itm) || "", this.DisplayCleanIn(itm) || "", this.DisplayCleanEnd(itm) || "", 
+        this.DisplayEIRDate(itm) || "", this.DisplayCleanIn(itm) || "", this.DisplayCleanEnd(itm) || "",
         this.DisplayRepairType(itm) || "", this.DisplayDays(itm) || "0",
       ]);
     }
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       head: headers,
       body: data,
       // startY: startY, // Start table at the current startY value
-      margin: { left: leftMargin ,top:startY},
+      margin: { left: leftMargin, top: startY },
       theme: 'grid',
       styles: {
         fontSize: fontSz_body,
@@ -897,6 +899,10 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
       headStyles: headStyles, // Custom header styles
       bodyStyles: {
         fillColor: [255, 255, 255],
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
@@ -908,15 +914,15 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
           pagePositions.push({ page: pageCount, x: pdf.internal.pageSize.width - 20, y: pdf.internal.pageSize.height - 10 });
           if (pageCount > 1) {
             // Utility.addReportTitle(pdf, reportTitle, pageWidth, leftMargin, rightMargin, topMargin+45);
-             PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
+            PDFUtility.addReportTitle_Portrait(pdf, reportTitle, pageWidth, leftMargin, rightMargin);
           }
         }
 
       },
     });
 
-  await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin, 
-    rightMargin, this.translate,pagePositions);
+    await PDFUtility.addFooterWithPageNumberAndCompanyLogo_Portrait(pdf, pageWidth, topMargin, bottomMargin, leftMargin,
+      rightMargin, this.translate, pagePositions);
 
 
     // const totalPages = pdf.getNumberOfPages();
@@ -956,7 +962,7 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
     this.dialogRef.close();
   }
 
- 
+
 
   async CopyCanvas(canvas: HTMLCanvasElement, sx: number, sy: number, sw: number, sh: number): Promise<HTMLCanvasElement> {
 
@@ -1540,10 +1546,10 @@ export class PendingEstimateReportPdfComponent extends UnsubscribeOnDestroyAdapt
 
   DisplayCleanDate(sot: StoringOrderTankItem): string {
     this.removeDeletedInGateAndOutGate(sot);
-     return Utility.convertEpochToDateStr(sot.cleaning?.[0]?.allocate_dt)!;
+    return Utility.convertEpochToDateStr(sot.cleaning?.[0]?.allocate_dt)!;
   }
 
-DisplayCleanIn(sot: StoringOrderTankItem) {
+  DisplayCleanIn(sot: StoringOrderTankItem) {
     var cln_dt: number = sot.cleaning?.[0]?.approve_dt || sot.cleaning?.[0]?.create_dt || 0;
     return Utility.convertEpochToDateStr(cln_dt);
   }
@@ -1562,7 +1568,7 @@ DisplayCleanIn(sot: StoringOrderTankItem) {
 
   DisplayCleanBeing(sot: StoringOrderTankItem): string {
     this.removeDeletedInGateAndOutGate(sot);
-    var bRetval = sot.tank_status_cv=="CLEANING";
+    var bRetval = sot.tank_status_cv == "CLEANING";
     return (bRetval) ? this.translatedLangText.YES : this.translatedLangText.NO;
     //return Utility.convertEpochToDateStr(sot.cleaning?.[0]?.complete_dt) || '';
 
@@ -1685,17 +1691,15 @@ DisplayCleanIn(sot: StoringOrderTankItem) {
   }
 
   getStartDate(sot: StoringOrderTankItem) {
-    
-    if((sot.cleaning?.length||0)>0)
-    {
-      var cleanCmpDate = sot.cleaning?.[0]?.complete_dt||0;
+
+    if ((sot.cleaning?.length || 0) > 0) {
+      var cleanCmpDate = sot.cleaning?.[0]?.complete_dt || 0;
       return cleanCmpDate
     }
-    else
-    {
-      var gateInDate = sot.in_gate?.[0]?.create_dt||0;
+    else {
+      var gateInDate = sot.in_gate?.[0]?.create_dt || 0;
       return gateInDate
     }
-    
+
   }
 }

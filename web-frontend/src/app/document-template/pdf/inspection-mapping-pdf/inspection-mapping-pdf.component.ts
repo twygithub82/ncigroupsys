@@ -29,6 +29,7 @@ import { OutGateSurveyDS } from 'app/data-sources/out-gate-survey';
 import * as domtoimage from 'dom-to-image-more';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import { InspectionsDS } from 'app/data-sources/inspections';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 export interface DialogData {
   type: string;
   gate_survey_guid: string;
@@ -601,6 +602,7 @@ export class InspectionMappingPdfComponent extends UnsubscribeOnDestroyAdapter i
       [`${this.translatedLangText.CAPACITY}: ${this.displayNumber(this.eirDetails?.capacity, 0)} L`, `${this.translatedLangText.TARE_WEIGHT}: ${this.displayNumber(this.eirDetails?.tare_weight, 0)} KG`,
       `${this.translatedLangText.MAX_GROSS_WEIGHT}: ${this.getMaxGrossWeightDescription(this.eirDetails?.max_weight_cv)}`, `${this.translatedLangText.TANK_HEIGHT}: ${this.getTankHeightDescription(this.eirDetails?.height_cv)}`],
     ];
+    const koreanReady = KoreanFontHelper.initialize(pdf);
 
     autoTable(pdf, {
       body: data,
@@ -623,6 +625,10 @@ export class InspectionMappingPdfComponent extends UnsubscribeOnDestroyAdapter i
         fillColor: [255, 255, 255],
         halign: 'left', // Left-align content for body by default
         valign: 'middle', // Vertically align content
+      },
+      didParseCell: (hook) => {
+        if (!koreanReady) return;
+        KoreanFontHelper.SetCellContentFont(hook);
       },
       didDrawPage: (data: any) => {
         const pageCount = pdf.getNumberOfPages();

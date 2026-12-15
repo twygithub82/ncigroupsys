@@ -46,6 +46,7 @@ import {
   NgApexchartsModule,
 
 } from 'ng-apexcharts';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export type ChartOptions = {
@@ -718,6 +719,7 @@ export class YearlyReportDetailsPdfComponent extends UnsubscribeOnDestroyAdapter
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.01, 0.01], 0.1);
+       const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -738,6 +740,9 @@ export class YearlyReportDetailsPdfComponent extends UnsubscribeOnDestroyAdapter
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+         
+        if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
+      
         let totalRowIndex = data.table.body.length - 2; // Ensure the correct last row index
         let averageRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         if (data.row.index == totalRowIndex || data.row.index == averageRowIndex) {
@@ -754,6 +759,7 @@ export class YearlyReportDetailsPdfComponent extends UnsubscribeOnDestroyAdapter
           data.cell.colSpan = 0; // Hide these columns
         }
       },
+      
       didDrawPage: (d: any) => {
         const pageCount = pdf.getNumberOfPages();
 

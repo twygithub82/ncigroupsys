@@ -29,6 +29,7 @@ import { SteamPartDS } from 'app/data-sources/steam-part';
 import { StoringOrderTankDS } from 'app/data-sources/storing-order-tank';
 import { autoTable, Styles } from 'jspdf-autotable';
 import { PDFUtility } from 'app/utilities/pdf-utility';
+import { KoreanFontHelper } from 'app/utilities/korean-font-helper';
 // import { fileSave } from 'browser-fs-access';
 
 export interface DialogData {
@@ -724,6 +725,7 @@ export class SurveyorPerformanceSummaryPdfComponent extends UnsubscribeOnDestroy
 
     pdf.setLineWidth(0.1);
     pdf.setLineDashPattern([0.001, 0.001], 0);
+       const koreanReady = KoreanFontHelper.initialize(pdf);
     // Add table using autoTable plugin
     autoTable(pdf, {
       head: headers,
@@ -745,6 +747,7 @@ export class SurveyorPerformanceSummaryPdfComponent extends UnsubscribeOnDestroy
         //valign: 'middle', // Vertically align content
       },
       didParseCell: (data: any) => {
+         if (koreanReady) KoreanFontHelper.SetCellContentFont(data);
         let colSpan: number = 2;
         let totalRowIndex = data.table.body.length - 1; // Ensure the correct last row index
         // let averageRowIndex= data.table.body.length - 1; // Ensure the correct last row index
