@@ -11,3 +11,16 @@
   /* adjust as needed */
   // overflow: hidden; /* hides overflow if child content is too tall */
 }
+
+.dashboard-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.6;
+  margin: 20px 0 10px;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}

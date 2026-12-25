@@ -15,6 +15,10 @@
     }
     @else if (modulePackageService.isGrowthPackage() || modulePackageService.isCustomizedPackage()) {
     <div class="dashboard-content-info">
+
+      @if (anyVisible([translatedLangText.GATEIO, translatedLangText.TANK_IN_YARD,
+      translatedLangText.GATE_IN_PENDING, translatedLangText.RELEASE_PENDING])) {
+      <div class="dashboard-section-title">{{ translatedLangText.GATE_AND_YARD }}</div>
       <div class="row">
         @if (AllowToView(translatedLangText.GATEIO)) {
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12">
@@ -45,6 +49,13 @@
           </div>
         </div>
         }
+      </div>
+      }
+
+      @if (anyVisible([translatedLangText.IN_GATE_SURVEY_PENDING, translatedLangText.OUT_GATE_SURVEY_PENDING,
+      translatedLangText.GATE_IN_PUBLISH_PENDING, translatedLangText.GATE_OUT_PUBLISH_PENDING])) {
+      <div class="dashboard-section-title">{{ translatedLangText.SURVEY_AND_PUBLISH }}</div>
+      <div class="row">
         @if (AllowToView(translatedLangText.IN_GATE_SURVEY_PENDING)) {
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 ">
           <div class="card info-card pointer" (click)="onIconClick($event, translatedLangText.IN_GATE_SURVEY_PENDING)">
@@ -75,6 +86,13 @@
           </div>
         </div>
         }
+      </div>
+      }
+
+      @if (anyVisible([translatedLangText.STEAMING_PENDING, translatedLangText.CLEANING_PENDING,
+      translatedLangText.RESIDUE_PENDING, translatedLangText.CLEANING_KIV])) {
+      <div class="dashboard-section-title">{{ translatedLangText.JOB_PROCESSING }}</div>
+      <div class="row">
         @if (AllowToView(translatedLangText.STEAMING_PENDING)) {
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12"
           (click)="onIconClick($event, translatedLangText.STEAMING_PENDING)">
@@ -105,6 +123,13 @@
           </div>
         </div>
         }
+      </div>
+      }
+
+      @if (anyVisible([translatedLangText.REPAIR_ESTIMATE_PENDING,
+      translatedLangText.ESTIMATE_CUSTOMER_APPROVAL_PENDING, translatedLangText.REPAIR_QC_PENDING])) {
+      <div class="dashboard-section-title">{{ translatedLangText.REPAIR }}</div>
+      <div class="row">
         @if (AllowToView(translatedLangText.REPAIR_ESTIMATE_PENDING)) {
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12">
           <div class="card info-card pointer" (click)="onIconClick($event, translatedLangText.REPAIR_ESTIMATE_PENDING)">
@@ -127,6 +152,12 @@
           </div>
         </div>
         }
+      </div>
+      }
+
+      @if (anyVisible([translatedLangText.TANK_PERIODIC_TEST_DUE])) {
+      <div class="dashboard-section-title">{{ translatedLangText.OTHERS }}</div>
+      <div class="row">
         @if (AllowToView(translatedLangText.TANK_PERIODIC_TEST_DUE)){
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12"
           (click)="onIconClick($event, translatedLangText.TANK_PERIODIC_TEST_DUE)">
@@ -136,6 +167,8 @@
         </div>
         }
       </div>
+      }
+
     </div>
     }
   </div>

@@ -112,6 +112,11 @@ export class Dashboard1Component implements OnInit {
     RELEASE_PENDING: 'COMMON-FORM.RELEASE-PENDING',
     GATE_OUT_PUBLISH_PENDING: 'COMMON-FORM.GATE-OUT-PUBLISH-PENDING',
     GATE_IN_PUBLISH_PENDING: 'COMMON-FORM.GATE-IN-PUBLISH-PENDING',
+    GATE_AND_YARD: 'COMMON-FORM.GATE-AND-YARD',
+    SURVEY_AND_PUBLISH: 'COMMON-FORM.SURVEY-AND-PUBLISH',
+    JOB_PROCESSING: 'COMMON-FORM.JOB-PROCESSING',
+    REPAIR: 'COMMON-FORM.REPAIR',
+    OTHERS: 'COMMON-FORM.OTHERS',
   }
   pageTitle = ''
   breadcrumsMiddleList = [
@@ -685,10 +690,10 @@ export class Dashboard1Component implements OnInit {
         retval = this.modulePackageService.hasFunctions(['DASHBOARD_PENDING_RESIDUE_VIEW', 'EXCLUSIVE_DASHBOARD_VIEW']);
         break;
       case this.translatedLangText.GATEIO:
-        retval = this.modulePackageService.hasFunctions(['DASHBOARD_PENDING_GATE_IN_VIEW', 'DASHBOARD_PENDING_GATE_OUT_VIEW', 'EXCLUSIVE_DASHBOARD_VIEW']);
+        retval = this.modulePackageService.hasFunctions(['DASHBOARD_DAILY_GATE_IN_VIEW', 'DASHBOARD_DAILY_GATE_OUT_VIEW', 'EXCLUSIVE_DASHBOARD_VIEW']);
         break;
       case this.translatedLangText.TANK_IN_YARD:
-        retval = this.modulePackageService.hasFunctions(['DASHBOARD_PENDING_IN_YARD_VIEW', 'EXCLUSIVE_DASHBOARD_VIEW']);
+        retval = this.modulePackageService.hasFunctions(['DASHBOARD_IN_YARD_VIEW', 'EXCLUSIVE_DASHBOARD_VIEW']);
         break;
       case this.translatedLangText.STEAMING_PENDING:
         retval = this.modulePackageService.hasFunctions(['DASHBOARD_PENDING_STEAMING_VIEW', 'EXCLUSIVE_DASHBOARD_VIEW']);
@@ -710,5 +715,9 @@ export class Dashboard1Component implements OnInit {
         break;
     }
     return retval;
+  }
+
+  anyVisible(cardNames: string[]): boolean {
+    return cardNames.some(cardName => this.AllowToView(cardName));
   }
 }

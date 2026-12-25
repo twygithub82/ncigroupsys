@@ -194,7 +194,6 @@ export const ROUTES: RouteInfo[] = [
         badgeClass: "",
         visible: true,
         modulePackage: ['starter', 'growth', 'customized'],
-        expectedFunctions1: ['MASTER_UNIT_TYPE_EDIT', 'MASTER_UNIT_TYPE_ADD', 'MASTER_UNIT_TYPE_DELETE', 'MASTER_UNIT_TYPE_VIEW'],
         expectedFunctions: ['MASTER_CURRENCY_EDIT', 'MASTER_CURRENCY_ADD', 'MASTER_CURRENCY_DELETE', 'MASTER_CURRENCY_VIEW'],
         submenu: [],
       }
